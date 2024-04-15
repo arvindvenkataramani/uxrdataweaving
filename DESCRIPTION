@@ -1,0 +1,19 @@
+Package: uxrdataweaving
+Type: Package
+Title: Data manipulation and visualization tools useful for UX researchers
+Version: 0.1.0
+Author: Arvind Venkataramani
+Maintainer: Arvind Venkataramani <arvind@sensemaya.org>
+Description: This package contains a few utility functions, and some data processing and visualization functions. 
+    There are methods and functions for...
+    1. Loading and managing tables
+    2. Loading commonly used sets of libraries for data manipulation and visualization
+    3. Convenience functions for some commonly performed R tasks
+    4. Functions to summarize or expand data in cells
+    5. Convenience functions for manipulating time data
+    6. Convenience functions to get palettes from common palette packages
+    7. Visualization functions; currently only dendrograms and similarity matrix.
+License: GPL (>= 3)
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.1
