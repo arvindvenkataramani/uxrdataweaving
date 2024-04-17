@@ -127,6 +127,9 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
 #'   leaves. Default is FALSE.
 #' @param hang_height A numeric specifying how much to hang the labels by.
 #'   Effective only if `hang_labels` is TRUE. Default is 0.2.
+#' @param data_name a string describing the data set, useful if you have
+#'   multiple populations or card sorts to compare. This is used to construct
+#'   the dendrogram chart title
 #'
 #' @return A `ggplot` object representing the dendrogram plot.
 #'
@@ -145,10 +148,11 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
 plot_dendrogram <- function(dendrogram, orientation = "horizontal",
                             nclusters = 1, palette = getPalette(n = groups),
                             text_size = 10, line_width = 1,
-                            hang_labels = FALSE, hang_height = 0.2) {
+                            hang_labels = FALSE, hang_height = 0.2,
+                            data_name = "card sort data") {
 
   # convert to dendrogram object and set basic parameters
-  dend <- as.dendrogram(hc) %>%
+  dend <- as.dendrogram(dendrogram) %>%
     set("branches_lwd", line_width) %>%
     set("labels_cex", text_size/10)
 
@@ -179,11 +183,16 @@ plot_dendrogram <- function(dendrogram, orientation = "horizontal",
     gdend <- gdend %>% ggplot()
   }
 
+  label_title = paste("Dendrogram of ", data_name)
+  label_subtitle = ifelse(nclusters > 1, paste("Grouped into ", nclusters, " clusters"), "")
+
+
   # apply theme and move the graph around so it's easier to read and edit
   gdend <- gdend +
     theme_dendro() +
-    theme(plot.margin = margin(t=10, r=50, b=10, l=-50))
-
+    theme(plot.margin = margin(t=10, r=50, b=10, l=5)) +
+    labs(title = label_title,
+         subtitle = label_subtitle)
   return(gdend)
 }
 

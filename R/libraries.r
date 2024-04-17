@@ -100,6 +100,11 @@ loadlib.graphics = function() {
   print("Loading ggplotAssist as a graphical user interface for ggplot2.")
   library(ggplotAssist)
 
+  # ggplotify to convert plot objects to ggplot objects
+  print("Loading ggplotify to convert plot objects to ggplot objects.")
+  library(ggplotify)
+
+
   # Provides color palettes
   print("Loading colorspace for color palette management.")
   library(colorspace)
