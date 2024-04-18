@@ -1,0 +1,26 @@
+```{r}
+loadlib.dataxform()
+loadlib.graphics()
+
+num_colors = 4
+
+# for (p in get_viridis_palette_names()) print.noquote(paste("plot_palette(",p,"(num_colors), palette_name = \"", p, "\")", sep=""))
+
+plot_all_nice_palettes()
+ggsave(filename = "all palettes.pdf",
+      width = 3840,
+      height = 2160,
+      units = "px")
+
+get_palette(family = "viridis", name = "cividis", ncolours = 8, reverse = TRUE)
+
+plot_palette(magma(num_colors), palette_name = "magma")
+plot_palette(inferno(num_colors), palette_name = "inferno")
+plot_palette(plasma(num_colors), palette_name = "plasma")
+plot_palette(viridis(num_colors), palette_name = "viridis")
+plot_palette(cividis(num_colors), palette_name = "cividis")
+plot_palette(rocket(num_colors), palette_name = "rocket")
+plot_palette(mako(num_colors), palette_name = "mako")
+plot_palette(turbo(num_colors), palette_name = "turbo")
+```
+

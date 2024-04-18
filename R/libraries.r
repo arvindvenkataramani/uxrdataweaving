@@ -61,19 +61,6 @@ loadlib.dataxform = function() {
 }
 
 
-loadlib.graphics = function() {
-  library(ggplot2)
-  library(GGally)
-  library(ggplotAssist)
-
-  # load palettes
-  library(colorspace)
-  library(viridis)
-  library(RColorBrewer)
-  library(wesanderson)
-
-}
-
 #' Load Libraries for Graphics
 #'
 #' This function loads libraries essential for creating graphics in R. It includes ggplot2 for creating complex custom graphics, alongside various packages that provide additional graphical features and color palettes.
@@ -100,9 +87,13 @@ loadlib.graphics = function() {
   print("Loading ggplotAssist as a graphical user interface for ggplot2.")
   library(ggplotAssist)
 
-  # ggplotify to convert plot objects to ggplot objects
-  print("Loading ggplotify to convert plot objects to ggplot objects.")
-  library(ggplotify)
+  # # ggplotify to convert plot objects to ggplot objects
+  # print("Loading ggplotify to convert plot objects to ggplot objects.")
+  # library(ggplotify)
+
+  # patchwork to layout multiple plots together
+  print("Loading patchwork to layout multiple plots together.")
+  library(patchwork)
 
 
   # Provides color palettes
