@@ -9,15 +9,16 @@
 #' @return A character vector of color values forming the palette.
 #' @details
 #' The function allows for the selection of palettes from the mentioned families with robust error checking on input parameters.
-#' For "viridis" family palettes, there is a coercion feature to turn discrete palettes into continuous ones if requested.
-#' Note that for the "wesanderson" family, if more than 5 colors are requested, the palette is automatically treated as continuous.
+#' "viridis" family palettes are continuous ramps, so `type` has no effect on them.
+#' Note that for the "wesanderson" family, if more colours are requested than the palette has, the palette is automatically treated as continuous.
+#' For "RColorBrewer", asking for fewer than 3 colours returns the first colours of the palette.
 #' @examples
 #' get_palette("RColorBrewer", "Set1", 5)  # Returns a discrete palette with 5 colors from the Set1 palette of RColorBrewer
 #' get_palette("viridis", "magma", 10)      # Returns a discrete palette with 10 colors from the magma palette of viridis
 #' get_palette("wesanderson", "Zissou1", 5) # Returns a discrete palette from the Zissou1 palette of wesanderson
 #' @importFrom RColorBrewer brewer.pal
-#' @importFrom grDevices colorRampPalette
-#' @importFrom viridis viridis magma inferno plasma
+#' @importFrom utils head
+#' @importFrom viridis viridis
 #' @importFrom wesanderson wes_palette
 #' @export
 
@@ -27,27 +28,24 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
   }
 
   if (family == "RColorBrewer") {
-    if (name %in% rownames(brewer.pal.info)) {
-      return(brewer.pal(ncolours, name))
+    if (name %in% rownames(RColorBrewer::brewer.pal.info)) {
+      # brewer.pal returns at least 3 colours
+      return(head(brewer.pal(max(3, ncolours), name), ncolours))
     } else {
       stop("Invalid palette name specified for RColorBrewer.")
     }
   } else if (family == "viridis") {
     valid_viridis_names <- c("viridis", "magma", "inferno", "plasma")
     if (name %in% valid_viridis_names) {
-      palette <- viridis::get(name)(ncolours)
-      if (type == "continuous") {
-        warning("Coercing viridis palette to continuous using colorRampPalette.")
-        palette <- colorRampPalette(palette)(ncolours)
-      }
-      return(palette)
+      # viridis palettes are already continuous ramps, so type makes no difference
+      return(viridis::viridis(ncolours, option = name))
     } else {
       stop("Invalid palette name specified for viridis.")
     }
   } else if (family == "wesanderson") {
-    if (name %in% names(wes_palettes)) {
-      # If ncolours > 5, always use continuous palette
-      if (ncolours > 5) type <- "continuous"
+    if (name %in% names(wesanderson::wes_palettes)) {
+      # asking for more colours than the palette has needs interpolation
+      if (ncolours > length(wesanderson::wes_palettes[[name]])) type <- "continuous"
       palette <- wes_palette(name, ncolours, type = type)
       return(palette)
     } else {
@@ -117,8 +115,8 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
 #' @param nclusters An integer indicating the number of clusters to highlight.
 #'   Default is 1.
 #' @param palette A color palette to use for branches and labels when
-#'   `nclusters` is greater than 1. Default is the output of `getPalette(n =
-#'   groups)`.
+#'   `nclusters` is greater than 1. Default is `nclusters` colours from the
+#'   RColorBrewer "Dark2" palette, interpolated if more than 8 are needed.
 #' @param text_size A numeric value specifying the text size for dendrogram
 #'   labels. Default is 10.
 #' @param line_width A numeric value specifying the width of the dendrogram
@@ -131,24 +129,29 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
 #' @return A `ggplot` object representing the dendrogram plot.
 #'
 #' @examples
-#' # Assuming `hc` is an hclust object derived from hierarchical clustering
-#' dend <- as.dendrogram(hc)
-#' plot_dendrogram(dendrogram = dend, orientation = "horizontal", nclusters = 3,
+#' hc <- hclust(dist(USArrests[1:10, ]))
+#' plot_dendrogram(hc, orientation = "horizontal", nclusters = 3,
 #'                 palette = RColorBrewer::brewer.pal(3, "Set1"), text_size = 12, line_width = 2,
 #'                 hang_labels = TRUE, hang_height = 0.3)
 #'
 #' @import magrittr
 #' @import ggplot2
-#' @importFrom dendextend set ggdend
-#' @importFrom ggplot2 ggplot theme margin
+#' @importFrom dendextend set as.ggdend theme_dendro
+#' @importFrom stats as.dendrogram
+#' @importFrom grDevices colorRampPalette
 #' @export
 plot_dendrogram <- function(dendrogram, orientation = "horizontal",
-                            nclusters = 1, palette = getPalette(n = groups),
+                            nclusters = 1, palette = NULL,
                             text_size = 10, line_width = 1,
                             hang_labels = FALSE, hang_height = 0.2) {
 
+  if (is.null(palette)) {
+    palette <- if (nclusters <= 8) get_palette("RColorBrewer", "Dark2", nclusters)
+               else colorRampPalette(get_palette("RColorBrewer", "Dark2", 8))(nclusters)
+  }
+
   # convert to dendrogram object and set basic parameters
-  dend <- as.dendrogram(hc) %>%
+  dend <- as.dendrogram(dendrogram) %>%
     set("branches_lwd", line_width) %>%
     set("labels_cex", text_size/10)
 

@@ -7,7 +7,7 @@ Maintainer: Arvind Venkataramani <arvind@sensemaya.org>
 Description: This package contains a few utility functions, and some data processing and visualization functions. 
     There are methods and functions for...
     1. Loading and managing tables
-    2. Loading commonly used sets of libraries for data manipulation and visualization
+    2. Computing similarity matrices from card sort data
     3. Convenience functions for some commonly performed R tasks
     4. Functions to summarize or expand data in cells
     5. Convenience functions for manipulating time data
@@ -15,5 +15,19 @@ Description: This package contains a few utility functions, and some data proces
     7. Visualization functions; currently only dendrograms and similarity matrix.
 License: GPL (>= 3)
 Encoding: UTF-8
-LazyData: true
-RoxygenNote: 7.3.1
+Imports:
+    dendextend,
+    ggplot2,
+    grDevices,
+    magrittr,
+    openxlsx,
+    RColorBrewer,
+    stats,
+    utils,
+    viridis,
+    wesanderson
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2
+Roxygen: list(markdown = TRUE)

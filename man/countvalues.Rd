@@ -2,32 +2,33 @@
 % Please edit documentation in R/summarizer.r
 \name{countvalues}
 \alias{countvalues}
-\title{Count Occurrences of a Specified Value in Data Structures
- 
-Given a vector, dataframe, or matrix, this function counts the number of times a specified value occurs.
-The function can handle "blanks", "nonblanks", or a numeric value. It can be configured to count by columns
-or rows. When provided a matrix or dataframe, returning a vector of counts. For a vector, it returns a single integer.}
+\title{Count Occurrences of a Specified Value in Data Structures}
 \usage{
 countvalues(dt, value = "nonblanks", bycolumns = TRUE)
 }
 \arguments{
-\item{dt}{A vector, dataframe, or matrix in which to count the occurrences of `value`.}
+\item{dt}{A vector, dataframe, or matrix in which to count the occurrences of \code{value}.}
 
-\item{value}{The value to count within `dt`; defaults to "nonblanks". Can be "blanks", "nonblanks", or a numeric value.}
+\item{value}{The value to count within \code{dt}; defaults to "nonblanks". Can be "blanks", "nonblanks", or a numeric value.}
 
-\item{bycolumns}{Logical; if TRUE, counts by columns when `dt` is a matrix or dataframe, otherwise counts by rows.}
+\item{bycolumns}{Logical; if TRUE, counts by columns when \code{dt} is a matrix or dataframe, otherwise counts by rows.}
 }
 \value{
 Depending on the input data structure:
-        - For a vector, returns an integer count of `value`.
-        - For a matrix or dataframe, returns a vector of counts by the specified dimension (`bycolumns`).
+- For a vector, returns an integer count of \code{value}.
+- For a matrix or dataframe, returns a vector of counts by the specified dimension (\code{bycolumns}).
 }
 \description{
--- why return a vector? i don't remember why I made it that way
+Given a vector, dataframe, or matrix, this function counts the number of times a specified value occurs.
+The function can handle "blanks", "nonblanks", or a numeric value. It can be configured to count by columns
+or rows. When provided a matrix or dataframe, returning a vector of counts. For a vector, it returns a single integer.
 }
 \details{
-- Why a vector of counts is returned for a matrix/dataframe: The function is designed to provide a flexible and
-  comprehensive overview, allowing for quick aggregation and summary statistics which are essential for analysis.
+-- why return a vector? i don't remember why I made it that way
+\itemize{
+\item Why a vector of counts is returned for a matrix/dataframe: The function is designed to provide a flexible and
+comprehensive overview, allowing for quick aggregation and summary statistics which are essential for analysis.
+}
 }
 \examples{
 vec <- c(1, NA, 3, 4, NA, 6)
@@ -36,6 +37,6 @@ countvalues(vec, "blanks")     # Returns 2
 countvalues(vec, 3)            # Returns 1
 
 mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-countvalues(mat, "blanks", TRUE)  # Returns c(1, 1) for columns
-countvalues(mat, "blanks", FALSE) # Returns c(1, 1) for rows
+countvalues(mat, "blanks", TRUE)  # Returns a 1x3 matrix: 1, 1, 0 (by column)
+countvalues(mat, "blanks", FALSE) # Returns a 2x1 matrix: 0, 2 (by row)
 }

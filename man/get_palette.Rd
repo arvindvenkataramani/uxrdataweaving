@@ -28,8 +28,9 @@ This function provides an interface to generate color palettes from various sour
 }
 \details{
 The function allows for the selection of palettes from the mentioned families with robust error checking on input parameters.
-For "viridis" family palettes, there is a coercion feature to turn discrete palettes into continuous ones if requested.
-Note that for the "wesanderson" family, if more than 5 colors are requested, the palette is automatically treated as continuous.
+"viridis" family palettes are continuous ramps, so \code{type} has no effect on them.
+Note that for the "wesanderson" family, if more colours are requested than the palette has, the palette is automatically treated as continuous.
+For "RColorBrewer", asking for fewer than 3 colours returns the first colours of the palette.
 }
 \examples{
 get_palette("RColorBrewer", "Set1", 5)  # Returns a discrete palette with 5 colors from the Set1 palette of RColorBrewer

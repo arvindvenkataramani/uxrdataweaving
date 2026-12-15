@@ -1,6 +1,3 @@
-library(stringi)
-
-
 # FUNCTION
 # given a value that is one of "blanks", "nonblanks", or some other numeric value
 # returns a comparison function that is appropriate for that type of value
@@ -8,9 +5,9 @@ library(stringi)
 get_checkfunction = function(value) {
   # identify what to count, and set the value check function appropriately
   checkfunc = NULL
-  if (value == "nonblanks") { 
+  if (value == "nonblanks") {
     message("Counting nonblanks")
-    checkfunc = function(x) { return(1 - as.numeric(is.na(x))) } 
+    checkfunc = function(x) { return(1 - as.numeric(is.na(x))) }
   }
   else if (value == "blanks") {
     message ("Counting blanks")
@@ -24,13 +21,13 @@ get_checkfunction = function(value) {
 }
 
 #' Count Occurrences of a Specified Value in Data Structures
-#'  
+#'
 #' Given a vector, dataframe, or matrix, this function counts the number of times a specified value occurs.
 #' The function can handle "blanks", "nonblanks", or a numeric value. It can be configured to count by columns
 #' or rows. When provided a matrix or dataframe, returning a vector of counts. For a vector, it returns a single integer.
-#' 
+#'
 #' -- why return a vector? i don't remember why I made it that way
-# 
+#
 #' @param dt A vector, dataframe, or matrix in which to count the occurrences of `value`.
 #' @param value The value to count within `dt`; defaults to "nonblanks". Can be "blanks", "nonblanks", or a numeric value.
 #' @param bycolumns Logical; if TRUE, counts by columns when `dt` is a matrix or dataframe, otherwise counts by rows.
@@ -47,26 +44,26 @@ get_checkfunction = function(value) {
 #' countvalues(vec, 3)            # Returns 1
 #'
 #' mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-#' countvalues(mat, "blanks", TRUE)  # Returns c(1, 1) for columns
-#' countvalues(mat, "blanks", FALSE) # Returns c(1, 1) for rows
+#' countvalues(mat, "blanks", TRUE)  # Returns a 1x3 matrix: 1, 1, 0 (by column)
+#' countvalues(mat, "blanks", FALSE) # Returns a 2x1 matrix: 0, 2 (by row)
 #' @export
 
 countvalues = function(dt, value="nonblanks", bycolumns=TRUE) {
   output = NULL
   if (bycolumns) countingby = "columns" else countingby = "rows"
   dims = NULL
-  
-  if (is.vector(dt)) dims = 1
-  else if (is.data.frame(dt) || is.matrix(dt) || is.array(dt)) {
+
+  if (is.data.frame(dt) || is.matrix(dt) || is.array(dt)) {
     if( nrow(dt) > 1 && ncol(dt) > 1) dims = 2 else dims = 1
   }
-  
+  else dims = 1 # vectors, factors, Dates and other one-dimensional data
+
   if (dims == 1) {
     output = countvalues.vector(dt, value)
   }
   else if (dims == 2) {
     message("\nReceived a matrix, counting by ", countingby)
-    output = countvalues.matrix(dt, value)
+    output = countvalues.matrix(dt, value, bycolumns)
   }
   return(output)
 }
@@ -90,9 +87,6 @@ countvalues = function(dt, value="nonblanks", bycolumns=TRUE) {
 #' countvalues.vector(vec, "nonblanks")  # Returns 4
 #' countvalues.vector(vec, "blanks")     # Returns 2
 #' countvalues.vector(vec, 3)            # Returns 1
-#' # Using an external check function
-#' custom_check = get_checkfunction("nonblanks")
-#' countvalues.vector(vec, "nonblanks", custom_check)  # Efficiently returns 4
 #' @export
 
 countvalues.vector = function(dt, value, checkfunc=NULL) {
@@ -100,7 +94,7 @@ countvalues.vector = function(dt, value, checkfunc=NULL) {
   count = 0
 
   if(is.null(checkfunc)) checkfunc = get_checkfunction(value)
-  
+
   # count instances
   for (i in dt) count = count + checkfunc(i)
   return (count)
@@ -124,9 +118,9 @@ countvalues.vector = function(dt, value, checkfunc=NULL) {
 #' function across multiple counts. This is especially beneficial for large matrices.
 #' @examples
 #' mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-#' countvalues.matrix(mat, "blanks", TRUE)  # Returns matrix(c(1, 1)) counting blanks by columns
-#' countvalues.matrix(mat, "blanks", FALSE) # Returns matrix(c(1, 1)) counting blanks by rows
-#' countvalues.matrix(mat, 2, TRUE)         # Returns matrix(c(0, 1)) counting '2's by columns
+#' countvalues.matrix(mat, "blanks", TRUE)  # 1x3 matrix: 1, 1, 0 (blanks by column)
+#' countvalues.matrix(mat, "blanks", FALSE) # 2x1 matrix: 0, 2 (blanks by row)
+#' countvalues.matrix(mat, 2, TRUE)         # 1x3 matrix: 0, 1, 0 ('2's by column)
 #' @export
 
 countvalues.matrix = function(dt, value, bycolumns=TRUE) {

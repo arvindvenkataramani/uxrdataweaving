@@ -25,16 +25,18 @@ The function saves the input data to two files: one in CSV format and another in
 The CSV file is suitable for interoperability with other software, while the RDA file preserves
 the data structure for use within R.
 
-If the `name` parameter is not provided, the function attempts to extract the name of the data variable
+If the \code{name} parameter is not provided, the function attempts to extract the name of the data variable
 from the calling environment. If the data type is not compatible with saving (not a data frame or matrix),
 an error is thrown.
 }
 \examples{
+\dontrun{
 # Saving a data frame to files with custom name and prefix
 savedata(mtcars, name = "mydata", prefix = "results")
 
 # Saving a matrix to files with automatic name extraction
 my_matrix <- matrix(1:9, nrow = 3)
 savedata(my_matrix)
+}
 
 }

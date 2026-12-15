@@ -4,7 +4,15 @@
 \alias{map_delim}
 \title{Map Delimited Values from a Source Column to Target Columns}
 \usage{
-map_delim(dt, sourcecol, targetcolstart, targetrange, value, targetmin = 1)
+map_delim(
+  dt,
+  sourcecol,
+  targetcolstart,
+  targetrange,
+  value,
+  targetmin = 1,
+  sep = ","
+)
 }
 \arguments{
 \item{dt}{A data frame containing the source and target columns.}
@@ -13,28 +21,34 @@ map_delim(dt, sourcecol, targetcolstart, targetrange, value, targetmin = 1)
 
 \item{targetcolstart}{An integer indicating the starting index of the target columns.}
 
-\item{targetrange}{An integer specifying the number of consecutive columns to consider as target columns starting from `targetcolstart`.}
+\item{targetrange}{An integer specifying the number of consecutive columns to consider as target columns starting from \code{targetcolstart}.}
 
 \item{value}{The value to assign to the target column cells; can be a static value or 'rank' to assign ranking based on item position within the delimited list.}
 
-\item{targetmin}{The minimum column index in the target range that modifies the final column indices for assignment (defaults to 1).}
+\item{targetmin}{The code that maps to the first target column (defaults to 1).}
+
+\item{sep}{The delimiter between items in a cell (defaults to ",").}
 }
 \value{
 A data frame with modified target columns based on the mapped values from the source column.
 }
 \description{
-This function parses and maps delimited numeric values from a specified source column 
-in a data frame to target columns. It facilitates dynamic data reassignment based on 
+This function parses and maps delimited numeric values from a specified source column
+in a data frame to target columns. It facilitates dynamic data reassignment based on
 delimited values within single, source column cells.
 }
 \details{
 the delimited numbers are the columns to be mapped to
 if parameter value='rank' then the number stored is the position in delimited list, else it is value
+
+Cells that are \code{NA}, empty or only whitespace are skipped. Items are read as decimal
+numbers, ignoring surrounding whitespace; an item that is not a number is skipped with a
+warning. Codes must be whole numbers between \code{targetmin} and \code{targetmin + targetrange - 1}.
 }
 \examples{
 dt <- data.frame(matrix(ncol = 5, nrow = 3))
 dt[1, 2] <- "1,3"
-map_delim(dt, 2, 4, 2, "value")
+map_delim(dt, 2, 3, 3, "value")
 }
 \author{
 Arvind Venkataramani

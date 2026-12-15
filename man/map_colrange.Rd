@@ -19,15 +19,15 @@ map_colrange(
 
 \item{sourcecolstart}{An integer indicating the starting index of the source columns.}
 
-\item{sourcerange}{An integer specifying the number of consecutive columns to consider as source columns starting from `sourcecolstart`.}
+\item{sourcerange}{An integer specifying the number of consecutive columns to consider as source columns starting from \code{sourcecolstart}.}
 
 \item{targetcolstart}{An integer indicating the starting index of the target columns.}
 
-\item{targetrange}{An integer specifying the number of consecutive columns to consider as target columns starting from `targetcolstart`.}
+\item{targetrange}{An integer specifying the number of consecutive columns to consider as target columns starting from \code{targetcolstart}.}
 
 \item{value}{The value to assign to the target column cells; can be a static value or 'rank' to assign ranking based on position in the source range.}
 
-\item{targetmin}{The minimum column index in the target range that modifies the final column indices for assignment (defaults to 1).}
+\item{targetmin}{The code that maps to the first target column (defaults to 1).}
 }
 \value{
 A data frame with modified target columns based on the mapping rules.
@@ -40,6 +40,9 @@ values based on column indices and specific rules.
 \details{
 the number in the source column is the column to be mapped to
 if value='rank' then the number stored is the is the position in source column range, else it is value
+
+Cells that are \code{NA}, empty or only whitespace are skipped. Codes must be whole numbers
+between \code{targetmin} and \code{targetmin + targetrange - 1}.
 }
 \examples{
 dt <- data.frame(matrix(ncol = 5, nrow = 3))

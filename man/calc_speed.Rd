@@ -9,22 +9,22 @@ calc_speed(speed_data, speed_column, time_column, distance_column)
 \arguments{
 \item{speed_data}{A data frame containing at least the time and distance columns.}
 
-\item{speed_column}{The name or index of the column in `speed_data` where the calculated speeds should be stored.}
+\item{speed_column}{The name or index of the column in \code{speed_data} where the calculated speeds should be stored.}
 
 \item{time_column}{The name or index of the column containing time values.}
 
 \item{distance_column}{The name or index of the column containing distance values.}
 }
 \value{
-A data frame with the `speed_column` updated to contain calculated speeds based on the provided time and distance data.
+A data frame with the \code{speed_column} updated to contain calculated speeds based on the provided time and distance data.
 }
 \description{
 This function calculates the speed for each row in a data frame based on time and distance values.
 It appends the calculated speed to a specified column.
 }
 \details{
-The function iterates through each row, calculates the difference in distance (`dx`) and the difference in time (`dt`) from the previous row,
-then computes the speed using the formula \( \text{speed} = \frac{dx}{dt/3600} \) (time in seconds converted to hours).
+The function iterates through each row, calculates the difference in distance (\code{dx}) and the difference in time (\code{dt}) from the previous row,
+then computes the speed using the formula \code{speed = dx / (dt / 3600)} (time in seconds converted to hours).
 The first row's speed is not calculated as there's no previous row to compare with.
 }
 \examples{

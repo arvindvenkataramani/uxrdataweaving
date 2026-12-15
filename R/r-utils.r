@@ -26,7 +26,7 @@ userwait <- function() {
 #' @seealso \code{\link{cat}} for the underlying implementation.
 #' @export
 fcat <- function(..., separator="") {
-  cat(..., file = fconfilename, sep = separator, append = TRUE)
+  cat(..., file = fconfilename(), sep = separator, append = TRUE)
 }
 
 

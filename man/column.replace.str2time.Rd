@@ -9,9 +9,9 @@ column.replace.str2time(dt, timecolumn, formatstring)
 \arguments{
 \item{dt}{A data frame containing the time string column.}
 
-\item{timecolumn}{The name or index of the column in `dt` that contains the time strings.}
+\item{timecolumn}{The name or index of the column in \code{dt} that contains the time strings.}
 
-\item{formatstring}{A string that specifies the format of the time strings in `timecolumn` (timezone excluded).}
+\item{formatstring}{A string that specifies the format of the time strings in \code{timecolumn} (timezone excluded).}
 }
 \value{
 A data frame with the time column converted to POSIXct time objects.
@@ -21,9 +21,9 @@ This function converts a column of time strings in a data frame to POSIXct time 
 It handles strings that include timezone information by stripping it before conversion.
 }
 \details{
-The function first trims any whitespace from the `formatstring`. It iterates over each entry in the specified `timecolumn`,
-strips any timezone information using `strip_timezone`, and then converts the cleaned time string to a POSIXct object based
-on the provided `formatstring`. This ensures accurate time representation suitable for further time-based processing in R.
+The function first trims any whitespace from the \code{formatstring}. It iterates over each entry in the specified \code{timecolumn},
+strips any timezone information using \code{strip_timezone}, and then converts the cleaned time string to a POSIXct object based
+on the provided \code{formatstring}. This ensures accurate time representation suitable for further time-based processing in R.
 }
 \examples{
 dt <- data.frame(time = c("2023-04-14 11:00:00 -0500", "2023-04-15 12:00:00 -0500"))

@@ -7,19 +7,19 @@
 strip_timezone(timestring)
 }
 \arguments{
-\item{timestring}{A string representing the time with timezone information.}
+\item{timestring}{A string (or character vector) representing the time, with or without timezone information.}
 }
 \value{
 A string representing the time without timezone information.
 }
 \description{
-This function removes the timezone information from a time string. It is designed to strip the last four characters
-from a time string, which typically represent the timezone.
+This function removes the timezone information from the end of a time string.
 }
 \details{
-The function first trims any leading or trailing whitespace from the `timestring`. Then, it removes the last four characters,
-which are assumed to be the timezone specification (e.g., "-0500" for Eastern Standard Time). This is particularly useful
-for preparing time data for systems or formats that do not support timezone specifications.
+The function first trims any leading or trailing whitespace from the \code{timestring}. Then it removes a trailing
+UTC offset such as "-0500" or "+05:30", or a trailing "Z". Strings without a timezone are returned trimmed but
+otherwise unchanged. The offset is discarded, not applied: the result is the local wall-clock time. This is
+particularly useful for preparing time data for systems or formats that do not support timezone specifications.
 }
 \examples{
 strip_timezone("2023-04-14 11:00:00 -0500")

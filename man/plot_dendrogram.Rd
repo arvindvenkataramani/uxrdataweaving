@@ -8,7 +8,7 @@ plot_dendrogram(
   dendrogram,
   orientation = "horizontal",
   nclusters = 1,
-  palette = getPalette(n = groups),
+  palette = NULL,
   text_size = 10,
   line_width = 1,
   hang_labels = FALSE,
@@ -16,7 +16,7 @@ plot_dendrogram(
 )
 }
 \arguments{
-\item{dendrogram}{An object of class `hclust` or `dendrogram` to be plotted.}
+\item{dendrogram}{An object of class \code{hclust} or \code{dendrogram} to be plotted.}
 
 \item{orientation}{A string specifying the orientation of the dendrogram
 plot. Either "horizontal" or "vertical". The default is "horizontal".}
@@ -25,8 +25,8 @@ plot. Either "horizontal" or "vertical". The default is "horizontal".}
 Default is 1.}
 
 \item{palette}{A color palette to use for branches and labels when
-`nclusters` is greater than 1. Default is the output of `getPalette(n =
-groups)`.}
+\code{nclusters} is greater than 1. Default is \code{nclusters} colours from the
+RColorBrewer "Dark2" palette, interpolated if more than 8 are needed.}
 
 \item{text_size}{A numeric value specifying the text size for dendrogram
 labels. Default is 10.}
@@ -38,10 +38,10 @@ branches. Default is 1.}
 leaves. Default is FALSE.}
 
 \item{hang_height}{A numeric specifying how much to hang the labels by.
-Effective only if `hang_labels` is TRUE. Default is 0.2.}
+Effective only if \code{hang_labels} is TRUE. Default is 0.2.}
 }
 \value{
-A `ggplot` object representing the dendrogram plot.
+A \code{ggplot} object representing the dendrogram plot.
 }
 \description{
 This function takes a dendrogram object and returns a ggplot object that can
@@ -54,9 +54,8 @@ and label hanging.
 For a more complex version, try \code{\link[factoextra]{fviz_dend}}
 }
 \examples{
-# Assuming `hc` is an hclust object derived from hierarchical clustering
-dend <- as.dendrogram(hc)
-plot_dendrogram(dendrogram = dend, orientation = "horizontal", nclusters = 3,
+hc <- hclust(dist(USArrests[1:10, ]))
+plot_dendrogram(hc, orientation = "horizontal", nclusters = 3,
                 palette = RColorBrewer::brewer.pal(3, "Set1"), text_size = 12, line_width = 2,
                 hang_labels = TRUE, hang_height = 0.3)
 

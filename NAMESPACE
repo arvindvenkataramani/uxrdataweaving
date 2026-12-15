@@ -11,13 +11,6 @@ export(fcat)
 export(fcatln)
 export(get_palette)
 export(importdata)
-export(loadlib.all)
-export(loadlib.dataio)
-export(loadlib.dataxform)
-export(loadlib.dendro)
-export(loadlib.graphics)
-export(loadlib.graphs)
-export(loadlib.networks)
 export(map_colrange)
 export(map_delim)
 export(plot_dendrogram)
@@ -30,18 +23,19 @@ export(userwait)
 import(ggplot2)
 import(magrittr)
 importFrom(RColorBrewer,brewer.pal)
-importFrom(dendextend,ggdend)
-importFrom(dendextend,set)
-importFrom(dplyr,mutate)
-importFrom(dplyr,select)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,margin)
-importFrom(ggplot2,theme)
+importFrom(dendextend,
+  as.ggdend,
+  set,
+  theme_dendro
+)
 importFrom(grDevices,colorRampPalette)
 importFrom(openxlsx,read.xlsx)
-importFrom(stringi,stri_compare)
-importFrom(viridis,inferno)
-importFrom(viridis,magma)
-importFrom(viridis,plasma)
+importFrom(stats,as.dendrogram)
+importFrom(utils,
+  head,
+  read.csv,
+  tail,
+  write.csv
+)
 importFrom(viridis,viridis)
 importFrom(wesanderson,wes_palette)

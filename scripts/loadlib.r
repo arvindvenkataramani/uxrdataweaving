@@ -1,8 +1,13 @@
+# Session helpers that attach groups of commonly used packages.
+# These are not part of the uxrdataweaving package; source this file from an analysis:
+#   source("path/to/uxrdataweaving/scripts/loadlib.r")
+#   loadlib.dataio()
+# Note: 'graph' (loadlib.networks) is on Bioconductor, not CRAN: BiocManager::install("graph")
+
 #' Load Libraries for Data Input/Output Operations
 #'
 #' Loads libraries required for handling Excel files, Google Sheets, and various other tabular data formats. This function prepares the environment for data input and output operations, facilitating work with both local and cloud-based data storage systems.
 #'
-#' @export
 #' @details Packages Loaded:
 #' - openxlsx: For Excel file operations
 #' - googlesheets4: For interfacing with Google Sheets
@@ -31,7 +36,6 @@ loadlib.dataio = function() {
 #'
 #' Loads libraries used for transforming data including reshaping, matrix operations, and ensuring compatibility between plyr and dplyr in the context of ggplot2 usage. This function supports a wide range of data transformation tasks.
 #'
-#' @export
 #' @details Packages Loaded:
 #' - Matrix: For working with dense and sparse matrix classes and methods
 #' - reshape2: For reshaping data
@@ -59,26 +63,10 @@ loadlib.dataxform = function() {
   print("Loading tidyverse for an easy-to-use collection of data manipulation packages.")
   suppressPackageStartupMessages(library(tidyverse))
 }
-
-
-loadlib.graphics = function() {
-  library(ggplot2)
-  library(GGally)
-  library(ggplotAssist)
-
-  # load palettes
-  library(colorspace)
-  library(viridis)
-  library(RColorBrewer)
-  library(wesanderson)
-
-}
-
 #' Load Libraries for Graphics
 #'
 #' This function loads libraries essential for creating graphics in R. It includes ggplot2 for creating complex custom graphics, alongside various packages that provide additional graphical features and color palettes.
 #'
-#' @export
 #' @details Packages Loaded:
 #' - ggplot2: For creating elegant data visualisations using the grammar of graphics
 #' - GGally: To extend ggplot2
@@ -122,7 +110,6 @@ loadlib.graphics = function() {
 #'
 #' Loads libraries necessary for creating and manipulating dendrograms. This function supports various operations on phylogenetic data and enhances dendrogram visualization with advanced formatting options.
 #'
-#' @export
 #' @details Packages Loaded:
 #' - ape: For analyses of phylogenetics and evolution
 #' - ggdendro: For creating dendrograms using ggplot2
@@ -161,7 +148,6 @@ loadlib.dendro = function() {
 #'
 #' This function loads essential libraries for network analysis, providing tools to work with complex network data structures including graphs and social network analysis.
 #'
-#' @export
 #' @details Packages Loaded:
 #' - graph: For handling graph data structures
 #' - igraph: For network analysis and graph operations
@@ -185,7 +171,6 @@ loadlib.networks = function() {
 #'
 #' Loads libraries used for creating statistical graphs. This function provides tools for multivariate and univariate analysis visualization using advanced plotting systems.
 #'
-#' @export
 #' @details Packages Loaded:
 #' - lattice: For high-level data visualization
 #' - MASS: For modern Applied Statistics with S
@@ -220,7 +205,6 @@ loadlib.graphs = function() {
 #' networks
 #' graphs
 #'
-#' @export
 loadlib.all = function() {
   loadlib.dataio()
   loadlib.dataxform()

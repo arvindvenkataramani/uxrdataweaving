@@ -7,31 +7,30 @@
 compute_similarity_matrix(cards_table, card_sort_table)
 }
 \arguments{
-\item{cards_table}{A data frame with at least two columns: `card_number` and `card_label`,
-which contain the numeric and string identifiers for the cards, respectively.}
+\item{cards_table}{A data frame with at least two columns: \code{card_number} and \code{card_label},
+which contain the identifiers (numbers or strings) and display labels for the cards, respectively.}
 
 \item{card_sort_table}{A data frame representing the card sort results, expected to have
-columns for `participant`, `card_number`, and `category_label`, where each row represents
+columns for \code{participant}, \code{card_number}, and \code{category_label}, where each row represents
 a card placed in a category by a participant.}
 }
 \value{
-A square matrix where each element (i, j) represents the count of participants who have
-placed cards i and j in the same category.
+A square matrix with one row and column per row of \code{cards_table}, in that order and
+named by \code{card_label}. Element (i, j) is the number of participants who placed cards i and j
+in the same category.
 }
 \description{
 This function computes a similarity matrix based on card sort data, which helps in understanding
 how often different cards are grouped together by different participants.
 }
 \details{
-The function processes data assuming:
-- There is one row per card per group per participant.
-- The dataset contains unique participant identifiers.
-- Cards are identified by both a number and a string, and are provided in `cards_table`.
-- All cards grouped by a participant are listed consecutively (though the function may handle deviations).
+Cards in \code{card_sort_table} are matched to \code{cards_table} by \code{card_number}, so card numbers need
+not be 1..n or in any order. Rows with a missing \code{category_label} are treated as unplaced cards
+and ignored. A card that is listed twice in the same category by one participant is counted once.
+The diagonal of the matrix is zero.
 
-It initializes a similarity matrix with dimensions equal to the number of unique cards, then iterates
-through each participant's categorizations to update counts for pairs of cards that are grouped together.
-The diagonal of the matrix is set to zero since it represents card similarity with itself.
+It is an error for \code{cards_table} to repeat a \code{card_number}, or for \code{card_sort_table} to use a
+\code{card_number} that is not in \code{cards_table}.
 }
 \examples{
 cards <- data.frame(card_number = 1:3, card_label = c("A", "B", "C"))
@@ -39,6 +38,6 @@ sorts <- data.frame(participant = c(1, 1, 1, 2, 2, 2),
                     card_number = c(1, 2, 3, 1, 2, 3),
                     category_label = c("X", "X", "Y", "Y", "Y", "X"))
 sim_matrix <- compute_similarity_matrix(cards, sorts)
-# The resulting matrix will show higher similarity counts for cards 1 and 2 by participant 1,
-# and cards 2 and 3 by participant 2, across different category labels.
+# Both participants put cards A and B together, so sim_matrix["A", "B"] is 2.
+# No one put C with A or B, so those cells are 0.
 }

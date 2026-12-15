@@ -1,4 +1,3 @@
-library(geosphere)
 
 #' Compose POSIXlt DateTime from Date and Time Strings
 #'
@@ -29,15 +28,15 @@ compose_time = function (datestring, dateformat, timestring, timeformat) {
 
 #' Strip Timezone Information from a Time String
 #'
-#' This function removes the timezone information from a time string. It is designed to strip the last four characters
-#' from a time string, which typically represent the timezone.
+#' This function removes the timezone information from the end of a time string.
 #'
-#' @param timestring A string representing the time with timezone information.
+#' @param timestring A string (or character vector) representing the time, with or without timezone information.
 #' @return A string representing the time without timezone information.
 #' @details
-#' The function first trims any leading or trailing whitespace from the `timestring`. Then, it removes the last four characters,
-#' which are assumed to be the timezone specification (e.g., "-0500" for Eastern Standard Time). This is particularly useful
-#' for preparing time data for systems or formats that do not support timezone specifications.
+#' The function first trims any leading or trailing whitespace from the `timestring`. Then it removes a trailing
+#' UTC offset such as "-0500" or "+05:30", or a trailing "Z". Strings without a timezone are returned trimmed but
+#' otherwise unchanged. The offset is discarded, not applied: the result is the local wall-clock time. This is
+#' particularly useful for preparing time data for systems or formats that do not support timezone specifications.
 #' @examples
 #' strip_timezone("2023-04-14 11:00:00 -0500")
 #' # Returns "2023-04-14 11:00:00"
@@ -45,8 +44,8 @@ compose_time = function (datestring, dateformat, timestring, timeformat) {
 
 strip_timezone = function (timestring) {
   timestring = trimws(timestring)
-  timestring = substr(timestring, 1, nchar(timestring) - 4)
-  
+  timestring = sub("\\s*(Z|[+-][0-9]{2}:?[0-9]{2})$", "", timestring)
+
   return(timestring)
 }
 
@@ -71,19 +70,9 @@ strip_timezone = function (timestring) {
 #' @export
 
 column.replace.str2time = function (dt, timecolumn, formatstring) {
-  stc = dt[[timecolumn]]
-  nr = length(stc)
-  
   formatstring = trimws(formatstring)
-  
-  tc = rep(as.POSIXct(strptime("2001-01-01", "%Y-%m-%d")), nr)
-  
-  for (i in 1:nr) {
-    tval = as.POSIXct(strptime(strip_timezone(stc[i]), formatstring))
-    tc[i] = tval
-  }
-  
-  dt[[timecolumn]] = tc
+
+  dt[[timecolumn]] = as.POSIXct(strptime(strip_timezone(as.character(dt[[timecolumn]])), formatstring))
   return(dt)
 }
 
@@ -101,7 +90,7 @@ column.replace.str2time = function (dt, timecolumn, formatstring) {
 #' @return A data frame with the `speed_column` updated to contain calculated speeds based on the provided time and distance data.
 #' @details
 #' The function iterates through each row, calculates the difference in distance (`dx`) and the difference in time (`dt`) from the previous row,
-#' then computes the speed using the formula \( \text{speed} = \frac{dx}{dt/3600} \) (time in seconds converted to hours).
+#' then computes the speed using the formula `speed = dx / (dt / 3600)` (time in seconds converted to hours).
 #' The first row's speed is not calculated as there's no previous row to compare with.
 #' @examples
 #' # Creating a data frame
@@ -114,24 +103,19 @@ column.replace.str2time = function (dt, timecolumn, formatstring) {
 calc_speed = function (speed_data, speed_column, time_column, distance_column) { # calculate speed from time and distance values
   
   nr = nrow(speed_data)
-  
-  prev_dist = speed_data[1, distance_column]
-  prev_time = speed_data[1, time_column]
-  
-  for (i in 2:nr) {
-    this_dist = speed_data[i, distance_column]
-    this_time = speed_data[i, time_column]
-    dx = this_dist - prev_dist
-    dt = difftime(this_time, prev_time, units="secs")
-    dt = as.double(dt)
-    
-   speed = dx / ( dt / 3600) # time in seconds converted to hours
-   speed_data[i, speed_column] = speed
-    
-    prev_time = this_time
-    prev_dist = this_dist
+
+  if (nr > 1) {
+    dist = speed_data[[distance_column]]
+    time = speed_data[[time_column]]
+    dx = diff(dist)
+    dt = as.double(difftime(time[-1], time[-nr], units="secs"))
+    speed = dx / (dt / 3600) # time in seconds converted to hours
+
+    # the first row has no previous row, so it is left as it was (NA if the column is new)
+    if (is.null(speed_data[[speed_column]])) speed_data[[speed_column]] = NA_real_
+    speed_data[[speed_column]][-1] = speed
   }
-  
-  cat("\nFinished processing", nrow(dt), "rows")
+
+  cat("\nFinished processing", nr, "rows")
   return(speed_data)
 }

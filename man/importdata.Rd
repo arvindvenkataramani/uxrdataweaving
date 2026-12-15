@@ -30,14 +30,16 @@ This function reads data from a file into R, supporting various file formats suc
 The function automatically detects the file type based on the extension and uses the appropriate read function.
 Supported file types include XLSX and CSV. If the file type is not recognized, an error is thrown.
 
-For XLSX files, the `openxlsx::read.xlsx` function from the 'openxlsx' package is used to read the data.
-For CSV files, the standard `read.csv` function is utilized.
+For XLSX files, the \code{openxlsx::read.xlsx} function from the 'openxlsx' package is used to read the data.
+For CSV files, the standard \code{read.csv} function is utilized.
 }
 \examples{
+\dontrun{
 # Importing data from an XLSX file
 xlsx_data <- importdata("data.xlsx", sheet = 2)
 
 # Importing data from a CSV file, converting strings to factors
 csv_data <- importdata("data.csv", stringsAsFactors = TRUE)
+}
 
 }

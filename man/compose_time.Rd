@@ -9,11 +9,11 @@ compose_time(datestring, dateformat, timestring, timeformat)
 \arguments{
 \item{datestring}{A string representing the date.}
 
-\item{dateformat}{A string that specifies the format of the `datestring`.}
+\item{dateformat}{A string that specifies the format of the \code{datestring}.}
 
 \item{timestring}{A string representing the time.}
 
-\item{timeformat}{A string that specifies the format of the `timestring`.}
+\item{timeformat}{A string that specifies the format of the \code{timestring}.}
 }
 \value{
 A POSIXlt datetime object representing the combined date and time.

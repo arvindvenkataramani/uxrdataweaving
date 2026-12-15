@@ -15,17 +15,20 @@
 #' For CSV files, the standard `read.csv` function is utilized.
 #'
 #' @examples
+#' \dontrun{
 #' # Importing data from an XLSX file
 #' xlsx_data <- importdata("data.xlsx", sheet = 2)
 #'
 #' # Importing data from a CSV file, converting strings to factors
 #' csv_data <- importdata("data.csv", stringsAsFactors = TRUE)
+#' }
 #'
 #' @importFrom openxlsx read.xlsx
+#' @importFrom utils read.csv tail
 #' @export
 importdata = function(filename, sheet=1, replaceblanks=FALSE, stringsAsFactors=FALSE) {
   # use the appropriate read function given the file extension
-  filetype = tail(strsplit(filename, ".", fixed=TRUE)[[1]], 1)
+  filetype = tolower(tail(strsplit(filename, ".", fixed=TRUE)[[1]], 1))
   if (filetype=="xlsx") {
     dt = as.data.frame(openxlsx::read.xlsx(filename, sheet))
   }
@@ -56,13 +59,16 @@ importdata = function(filename, sheet=1, replaceblanks=FALSE, stringsAsFactors=F
 #' an error is thrown.
 #'
 #' @examples
+#' \dontrun{
 #' # Saving a data frame to files with custom name and prefix
 #' savedata(mtcars, name = "mydata", prefix = "results")
 #'
 #' # Saving a matrix to files with automatic name extraction
 #' my_matrix <- matrix(1:9, nrow = 3)
 #' savedata(my_matrix)
+#' }
 #'
+#' @importFrom utils write.csv
 #' @export
 savedata = function(data, name="", prefix="data") {
   if (name == "") {
