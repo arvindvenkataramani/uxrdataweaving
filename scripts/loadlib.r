@@ -63,6 +63,8 @@ loadlib.dataxform = function() {
   print("Loading tidyverse for an easy-to-use collection of data manipulation packages.")
   suppressPackageStartupMessages(library(tidyverse))
 }
+
+
 #' Load Libraries for Graphics
 #'
 #' This function loads libraries essential for creating graphics in R. It includes ggplot2 for creating complex custom graphics, alongside various packages that provide additional graphical features and color palettes.
@@ -87,6 +89,15 @@ loadlib.graphics = function() {
   # For 'ggplot2'-based data exploration
   print("Loading ggplotAssist as a graphical user interface for ggplot2.")
   library(ggplotAssist)
+
+  # # ggplotify to convert plot objects to ggplot objects
+  # print("Loading ggplotify to convert plot objects to ggplot objects.")
+  # library(ggplotify)
+
+  # patchwork to layout multiple plots together
+  print("Loading patchwork to layout multiple plots together.")
+  library(patchwork)
+
 
   # Provides color palettes
   print("Loading colorspace for color palette management.")

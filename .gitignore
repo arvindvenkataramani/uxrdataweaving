@@ -48,5 +48,5 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# macOS Finder metadata
+# MacOS system files
 .DS_Store

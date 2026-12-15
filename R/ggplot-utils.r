@@ -1,104 +1,3 @@
-#' Retrieve Color Palettes Based on Family and Name
-#'
-#' This function provides an interface to generate color palettes from various sources including RColorBrewer, viridis, and wesanderson based on the specified criteria.
-#'
-#' @param family A string specifying the family of palettes to use ("RColorBrewer", "viridis", or "wesanderson").
-#' @param name The name of the specific palette within the family to use.
-#' @param ncolours The number of colors to return in the palette (defaults to 8).
-#' @param type The type of palette to generate, either "discrete" or "continuous" (defaults to "discrete").
-#' @return A character vector of color values forming the palette.
-#' @details
-#' The function allows for the selection of palettes from the mentioned families with robust error checking on input parameters.
-#' "viridis" family palettes are continuous ramps, so `type` has no effect on them.
-#' Note that for the "wesanderson" family, if more colours are requested than the palette has, the palette is automatically treated as continuous.
-#' For "RColorBrewer", asking for fewer than 3 colours returns the first colours of the palette.
-#' @examples
-#' get_palette("RColorBrewer", "Set1", 5)  # Returns a discrete palette with 5 colors from the Set1 palette of RColorBrewer
-#' get_palette("viridis", "magma", 10)      # Returns a discrete palette with 10 colors from the magma palette of viridis
-#' get_palette("wesanderson", "Zissou1", 5) # Returns a discrete palette from the Zissou1 palette of wesanderson
-#' @importFrom RColorBrewer brewer.pal
-#' @importFrom utils head
-#' @importFrom viridis viridis
-#' @importFrom wesanderson wes_palette
-#' @export
-
-get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, type = "discrete") {
-  if (!type %in% c("discrete", "continuous")) {
-    stop("Invalid palette type specified. Type must be one of 'discrete' or 'continuous'.")
-  }
-
-  if (family == "RColorBrewer") {
-    if (name %in% rownames(RColorBrewer::brewer.pal.info)) {
-      # brewer.pal returns at least 3 colours
-      return(head(brewer.pal(max(3, ncolours), name), ncolours))
-    } else {
-      stop("Invalid palette name specified for RColorBrewer.")
-    }
-  } else if (family == "viridis") {
-    valid_viridis_names <- c("viridis", "magma", "inferno", "plasma")
-    if (name %in% valid_viridis_names) {
-      # viridis palettes are already continuous ramps, so type makes no difference
-      return(viridis::viridis(ncolours, option = name))
-    } else {
-      stop("Invalid palette name specified for viridis.")
-    }
-  } else if (family == "wesanderson") {
-    if (name %in% names(wesanderson::wes_palettes)) {
-      # asking for more colours than the palette has needs interpolation
-      if (ncolours > length(wesanderson::wes_palettes[[name]])) type <- "continuous"
-      palette <- as.character(wes_palette(name, ncolours, type = type))
-      return(palette)
-    } else {
-      stop("Invalid palette name specified for wesanderson.")
-    }
-  } else {
-    stop("Invalid palette family specified.")
-  }
-}
-
-# get_ggpalette <- function(family = "RColorBrewer", name = "Dark2", scale = "continuous", type = "colour", n = NULL) {
-#   if (family == "viridis") {
-#     if (type == "colour") {
-#       return(scale_color_viridis(option = name))
-#     } else if (type == "fill") {
-#       return(scale_fill_viridis(option = name))
-#     } else {
-#       stop("Invalid type parameter")
-#     }
-#   } else if (family == "RColorBrewer") {
-#     if (scale == "continuous") {
-#       if (type == "colour") {
-#         return(scale_color_brewer(palette = name))
-#       } else if (type == "fill") {
-#         return(scale_fill_brewer(palette = name))
-#       } else {
-#         stop("Invalid type parameter")
-#       }
-#     } else if (scale == "discrete") {
-#       if (type == "colour") {
-#         return(scale_colour_brewer(palette = name, type = "qual", aesthetics = "colour", na.value = "grey50"))
-#       } else if (type == "fill") {
-#         return(scale_fill_brewer(palette = name, type = "qual", aesthetics = "fill", na.value = "grey50"))
-#       } else {
-#         stop("Invalid type parameter")
-#       }
-#     } else {
-#       stop("Invalid scale parameter")
-#     }
-#   } else if (family == "wesanderson") {
-#     if (type == "colour") {
-#       return(scale_color_manual(values = wesanderson::wes_palette(name = name, n = n)))
-#     } else if (type == "fill") {
-#       return(scale_fill_manual(values = wesanderson::wes_palette(name = name, n = n)))
-#     } else {
-#       stop("Invalid type parameter")
-#     }
-#   } else {
-#     stop("Invalid palette family")
-#   }
-# }
-
-
 #' convenience function to plot a dendrogram given an hclust object
 #'
 #' This function takes a dendrogram object and returns a ggplot object that can
@@ -125,6 +24,9 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
 #'   leaves. Default is FALSE.
 #' @param hang_height A numeric specifying how much to hang the labels by.
 #'   Effective only if `hang_labels` is TRUE. Default is 0.2.
+#' @param data_name a string describing the data set, useful if you have
+#'   multiple populations or card sorts to compare. This is used to construct
+#'   the dendrogram chart title
 #'
 #' @return A `ggplot` object representing the dendrogram plot.
 #'
@@ -143,7 +45,8 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
 plot_dendrogram <- function(dendrogram, orientation = "horizontal",
                             nclusters = 1, palette = NULL,
                             text_size = 10, line_width = 1,
-                            hang_labels = FALSE, hang_height = 0.2) {
+                            hang_labels = FALSE, hang_height = 0.2,
+                            data_name = "card sort data") {
 
   if (is.null(palette)) {
     palette <- if (nclusters <= 8) get_palette("RColorBrewer", "Dark2", nclusters)
@@ -182,11 +85,16 @@ plot_dendrogram <- function(dendrogram, orientation = "horizontal",
     gdend <- gdend %>% ggplot()
   }
 
+  label_title = paste("Dendrogram of ", data_name)
+  label_subtitle = ifelse(nclusters > 1, paste("Grouped into ", nclusters, " clusters"), "")
+
+
   # apply theme and move the graph around so it's easier to read and edit
   gdend <- gdend +
     theme_dendro() +
-    theme(plot.margin = margin(t=10, r=50, b=10, l=-50))
-
+    theme(plot.margin = margin(t=10, r=50, b=10, l=5)) +
+    labs(title = label_title,
+         subtitle = label_subtitle)
   return(gdend)
 }
 

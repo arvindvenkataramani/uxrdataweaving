@@ -10,26 +10,52 @@ export(countvalues.vector)
 export(fcat)
 export(fcatln)
 export(get_palette)
+export(get_viridis_palette_names)
 export(importdata)
 export(map_colrange)
 export(map_delim)
+export(plot_all_nice_palettes)
+export(plot_brewer_palettes)
 export(plot_dendrogram)
+export(plot_palette)
+export(plot_viridis_palettes)
+export(plot_wesanderson_palettes)
 export(replace.blanks)
 export(replace.values)
 export(reverse.rows)
 export(savedata)
 export(strip_timezone)
+export(tangle_and_save)
 export(userwait)
 import(ggplot2)
 import(magrittr)
-importFrom(RColorBrewer,brewer.pal)
+importFrom(RColorBrewer,
+  brewer.pal,
+  brewer.pal.info
+)
 importFrom(dendextend,
   as.ggdend,
   set,
-  theme_dendro
+  tanglegram,
+  theme_dendro,
+  untangle
 )
-importFrom(grDevices,colorRampPalette)
+importFrom(ggplot2,
+  element_text,
+  geom_tile,
+  ggplot,
+  labs,
+  scale_fill_identity,
+  theme,
+  theme_void
+)
+importFrom(grDevices,
+  colorRampPalette,
+  dev.off,
+  pdf
+)
 importFrom(openxlsx,read.xlsx)
+importFrom(patchwork,plot_layout)
 importFrom(stats,as.dendrogram)
 importFrom(utils,
   head,
@@ -38,4 +64,7 @@ importFrom(utils,
   write.csv
 )
 importFrom(viridis,viridis)
-importFrom(wesanderson,wes_palette)
+importFrom(wesanderson,
+  wes_palette,
+  wes_palettes
+)

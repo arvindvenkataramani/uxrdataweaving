@@ -21,6 +21,7 @@ Imports:
     grDevices,
     magrittr,
     openxlsx,
+    patchwork,
     RColorBrewer,
     stats,
     utils,

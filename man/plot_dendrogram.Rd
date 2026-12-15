@@ -12,7 +12,8 @@ plot_dendrogram(
   text_size = 10,
   line_width = 1,
   hang_labels = FALSE,
-  hang_height = 0.2
+  hang_height = 0.2,
+  data_name = "card sort data"
 )
 }
 \arguments{
@@ -39,6 +40,10 @@ leaves. Default is FALSE.}
 
 \item{hang_height}{A numeric specifying how much to hang the labels by.
 Effective only if \code{hang_labels} is TRUE. Default is 0.2.}
+
+\item{data_name}{a string describing the data set, useful if you have
+multiple populations or card sorts to compare. This is used to construct
+the dendrogram chart title}
 }
 \value{
 A \code{ggplot} object representing the dendrogram plot.
