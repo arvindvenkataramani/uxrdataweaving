@@ -31,7 +31,7 @@ Tests use testthat edition 3 and live in `tests/testthat/`, one file per `R/` fi
 
 ## Callers outside this repo
 
-`../ADAS Cluster Analysis/` is old analysis code kept for reference; it may be changed freely to keep it consistent with this package. Its notebook loads the **installed** package with `library(uxrdataweaving)` and sources `../uxrdataweaving/scripts/loadlib.r`, so reinstall after changing the package (`R CMD INSTALL` on a built tarball). Its raw data file (`5_Data/Quant Data/RawData.xlsx`) is missing, so it can't be run end to end.
+`../ADAS Cluster Analysis/` is old analysis code kept for reference. Read it to understand how these functions were used, but don't edit it unless asked. Its notebook loads the **installed** package with `library(uxrdataweaving)` and sources `../uxrdataweaving/scripts/loadlib.r`, so reinstall after changing the package (`R CMD INSTALL` on a built tarball). Its raw data file (`5_Data/Quant Data/RawData.xlsx`) is missing, so it can't be run end to end.
 
 ## Known broken or unfinished code
 
