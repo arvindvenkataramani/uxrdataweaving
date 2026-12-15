@@ -7,17 +7,17 @@
 reverse.rows(dt)
 }
 \arguments{
-\item{dt}{Data frame or matrix whose rows are to be reversed.}
+\item{dt}{Data frame, matrix, table or vector to reverse.}
 }
 \value{
-A data frame or matrix with rows in reverse order.
+An object of the same shape and class as \code{dt}, in reverse row order.
+One-column data frames stay data frames, and zero-row inputs come back empty.
 }
 \description{
-Reverses the order of rows in a data frame or matrix and returns the modified data table.
+Reverses the order of rows in a data frame, matrix or two-way table, or the order
+of elements in a vector.
 }
 \examples{
-\dontrun{
-data(iris)
-reversed_iris <- reverse.rows(iris)
-}
+reverse.rows(head(iris, 3))
+reverse.rows(1:3)
 }

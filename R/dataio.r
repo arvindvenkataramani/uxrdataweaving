@@ -48,7 +48,7 @@ importdata = function(filename, sheet=1, replaceblanks=FALSE, stringsAsFactors=F
 #' @param name An optional name for the data, used in the file names if provided.
 #' If not specified, the name is derived from the variable name used when calling the function.
 #' @param prefix A prefix to prepend to the file names (defaults to "data").
-#' @return None
+#' @return The path of the CSV file written, invisibly.
 #' @details
 #' The function saves the input data to two files: one in CSV format and another in RDA format.
 #' The CSV file is suitable for interoperability with other software, while the RDA file preserves
@@ -85,6 +85,7 @@ savedata = function(data, name="", prefix="data") {
   message("Writing data to ", filenamecsv, sep="")
 
   write.csv(data, file=filenamecsv, na="")
+  invisible(filenamecsv)
   # write(as.matrix(data), file=filenamerda)
 }
 

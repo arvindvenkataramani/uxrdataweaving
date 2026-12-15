@@ -7,19 +7,23 @@
 replace.blanks(dt, value = "")
 }
 \arguments{
-\item{dt}{Data frame or matrix to be processed.}
+\item{dt}{Vector, matrix or data frame to be processed.}
 
-\item{value}{The value to use as a replacement for blank (NA or NULL) entries; defaults to an empty string.}
+\item{value}{The value to put in place of blank entries; defaults to an empty string.}
 }
 \value{
-A data frame or matrix with blank values replaced.
+An object of the same shape as \code{dt}: a data frame stays a data frame and
+a matrix stays a matrix. Columns without blanks are left untouched. A column
+that has blanks takes the type needed to hold \code{value}, so with the default \code{""}
+a numeric column with \code{NA}s becomes character (without padding). For factors,
+\code{value} is added as a level.
 }
 \description{
-Replaces \code{NA} or \code{NULL} values with a specified value in a data frame or matrix, defaulting to an empty string ("").
+Replaces blank entries in a vector, matrix or data frame with a specified value,
+defaulting to an empty string (""). A blank is \code{NA}, an empty string, or a string
+of only whitespace, the same definition the \verb{map_*} and \code{countvalues} functions use.
 }
 \examples{
-\dontrun{
-data(mtcars)
-mtcars_clean <- replace.blanks(mtcars)
-}
+replace.blanks(c("a", "", NA))
+replace.blanks(data.frame(n = c(1, NA), s = c("x", " ")), "-")
 }

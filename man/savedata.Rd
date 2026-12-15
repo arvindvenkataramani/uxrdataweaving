@@ -15,7 +15,7 @@ If not specified, the name is derived from the variable name used when calling t
 \item{prefix}{A prefix to prepend to the file names (defaults to "data").}
 }
 \value{
-None
+The path of the CSV file written, invisibly.
 }
 \description{
 This function saves data to files in CSV and RDA formats, with customizable naming options.

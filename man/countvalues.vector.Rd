@@ -9,26 +9,20 @@ countvalues.vector(dt, value, checkfunc = NULL)
 \arguments{
 \item{dt}{Input data which will be treated as a vector. It can be of any class that is coercible to a vector.}
 
-\item{value}{The value to count in \code{dt}. Can be "blanks", "nonblanks", or a numeric value.}
+\item{value}{The value to count in \code{dt}. Can be "blanks", "nonblanks", or any other value.}
 
-\item{checkfunc}{An optional function parameter that determines how values are checked against \code{value}.
-If not provided, \code{get_checkfunction(value)} is used to generate this function.}
+\item{checkfunc}{An optional vectorised function that returns 1 for each element to count and 0 otherwise.
+If not provided, one is built from \code{value}.}
 }
 \value{
-An integer count of \code{value} within \code{dt}.
+A single number: the count of \code{value} within \code{dt}.
 }
 \description{
 This function counts the number of times a specified value occurs in a vector.
-It utilizes a check function to determine the presence of the value, which enhances efficiency,
-especially when called repeatedly within loops, by avoiding redundant definitions of the check function.
-}
-\details{
-The function forces the input data into vector form, ensuring uniformity in processing and the accuracy of count results.
-Utilizing a pre-defined or externally provided \code{checkfunc} optimizes performance when this function is used in iterative processes.
 }
 \examples{
 vec <- c(1, NA, 3, 4, NA, 6)
-countvalues.vector(vec, "nonblanks")  # Returns 4
-countvalues.vector(vec, "blanks")     # Returns 2
-countvalues.vector(vec, 3)            # Returns 1
+countvalues.vector(vec, "nonblanks")  # 4
+countvalues.vector(vec, "blanks")     # 2
+countvalues.vector(vec, 3)            # 1
 }

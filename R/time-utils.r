@@ -1,19 +1,19 @@
 
-#' Compose POSIXlt DateTime from Date and Time Strings
+#' Compose POSIXct DateTime from Date and Time Strings
 #'
-#' This function creates a POSIXlt datetime object from separate date and time strings according to specified formats.
+#' This function creates a POSIXct datetime object from separate date and time strings according to specified formats.
 #'
 #' @param datestring A string representing the date.
 #' @param dateformat A string that specifies the format of the `datestring`.
 #' @param timestring A string representing the time.
 #' @param timeformat A string that specifies the format of the `timestring`.
-#' @return A POSIXlt datetime object representing the combined date and time.
+#' @return A POSIXct datetime object representing the combined date and time.
 #' @details
 #' The function trims any leading or trailing whitespace from the input strings and formats before combining them.
 #' This ensures that the datetime creation process is robust to formatting inconsistencies in the input data.
 #' @examples
 #' compose_time("2023-04-14", "%Y-%m-%d", "11:00:00", "%H:%M:%S")
-#' # Returns a POSIXlt datetime for April 14th, 2023 at 11:00:00
+#' # Returns a POSIXct datetime for April 14th, 2023 at 11:00:00
 #' @export
 compose_time = function (datestring, dateformat, timestring, timeformat) {
   datestring = trimws(datestring)
@@ -22,7 +22,7 @@ compose_time = function (datestring, dateformat, timestring, timeformat) {
   datetimestring = paste(datestring, timestring)
   formatstring = paste(trimws(dateformat), trimws(timeformat))
   
-  return(strptime(datetimestring, formatstring))
+  return(as.POSIXct(strptime(datetimestring, formatstring)))
 }
 
 

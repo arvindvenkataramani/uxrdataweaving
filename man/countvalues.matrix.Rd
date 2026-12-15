@@ -2,32 +2,27 @@
 % Please edit documentation in R/summarizer.r
 \name{countvalues.matrix}
 \alias{countvalues.matrix}
-\title{Count Instances of a Specified Value in a Matrix}
+\title{Count Instances of a Specified Value in a Matrix or Data Frame}
 \usage{
 countvalues.matrix(dt, value, bycolumns = TRUE)
 }
 \arguments{
-\item{dt}{A matrix in which to count the occurrences of \code{value}.}
+\item{dt}{A matrix or data frame in which to count the occurrences of \code{value}.}
 
-\item{value}{The value to count within \code{dt}; can be "blanks", "nonblanks", or a numeric value.}
+\item{value}{The value to count within \code{dt}; can be "blanks", "nonblanks", or any other value.}
 
 \item{bycolumns}{Logical; determines the dimension along which to count:
 if TRUE (default), counts are performed by columns; if FALSE, by rows.}
 }
 \value{
-A matrix where each element in the specified dimension (row or column) contains the count of \code{value}.
+A numeric vector with one count per column (or row), named by the column (or row) names.
 }
 \description{
-Counts the instances of a specified value in a matrix, returning a vector of integer counts.
-The function can count across either columns or rows as specified.
-}
-\details{
-Utilizes a check function obtained from \code{get_checkfunction} to perform the counts, optimizing performance by reusing this
-function across multiple counts. This is especially beneficial for large matrices.
+Counts the instances of a specified value in each column (or row) of a matrix or data frame.
 }
 \examples{
 mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-countvalues.matrix(mat, "blanks", TRUE)  # 1x3 matrix: 1, 1, 0 (blanks by column)
-countvalues.matrix(mat, "blanks", FALSE) # 2x1 matrix: 0, 2 (blanks by row)
-countvalues.matrix(mat, 2, TRUE)         # 1x3 matrix: 0, 1, 0 ('2's by column)
+countvalues.matrix(mat, "blanks", TRUE)  # c(1, 1, 0): blanks by column
+countvalues.matrix(mat, "blanks", FALSE) # c(0, 2): blanks by row
+countvalues.matrix(mat, 2, TRUE)         # c(0, 1, 0): '2's by column
 }

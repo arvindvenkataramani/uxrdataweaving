@@ -1,142 +1,93 @@
 # FUNCTION
-# given a value that is one of "blanks", "nonblanks", or some other numeric value
-# returns a comparison function that is appropriate for that type of value
-# TODO extend this to string comparisons
+# given a value that is one of "blanks", "nonblanks", or some other value
+# returns a vectorised function giving 1 for each element that matches and 0 otherwise.
+# a blank is NA, or a string that is empty or only whitespace (see is_blank)
 get_checkfunction = function(value) {
-  # identify what to count, and set the value check function appropriately
   checkfunc = NULL
-  if (value == "nonblanks") {
+  if (identical(value, "nonblanks")) {
     message("Counting nonblanks")
-    checkfunc = function(x) { return(1 - as.numeric(is.na(x))) }
+    checkfunc = function(x) { return(as.numeric(!is_blank(x))) }
   }
-  else if (value == "blanks") {
+  else if (identical(value, "blanks")) {
     message ("Counting blanks")
-    checkfunc = function(x) { return (as.numeric(is.na(x))) }
+    checkfunc = function(x) { return(as.numeric(is_blank(x))) }
   }
   else {
     message("Counting instances of ", value)
-    checkfunc = function(x) { if (is.na(x)) return(0) else return(as.numeric(x==value)) } # comparisons with NA don't work
+    checkfunc = function(x) { return(as.numeric(!is.na(x) & x == value)) } # NA never matches
   }
   return(checkfunc)
 }
 
 #' Count Occurrences of a Specified Value in Data Structures
 #'
-#' Given a vector, dataframe, or matrix, this function counts the number of times a specified value occurs.
-#' The function can handle "blanks", "nonblanks", or a numeric value. It can be configured to count by columns
-#' or rows. When provided a matrix or dataframe, returning a vector of counts. For a vector, it returns a single integer.
+#' Given a vector, data frame, or matrix, this function counts the number of times a specified value occurs.
+#' The function can handle "blanks", "nonblanks", or any other value. A blank is `NA`, an empty string, or a
+#' string of only whitespace.
 #'
-#' -- why return a vector? i don't remember why I made it that way
-#
-#' @param dt A vector, dataframe, or matrix in which to count the occurrences of `value`.
-#' @param value The value to count within `dt`; defaults to "nonblanks". Can be "blanks", "nonblanks", or a numeric value.
-#' @param bycolumns Logical; if TRUE, counts by columns when `dt` is a matrix or dataframe, otherwise counts by rows.
-#' @return Depending on the input data structure:
-#'         - For a vector, returns an integer count of `value`.
-#'         - For a matrix or dataframe, returns a vector of counts by the specified dimension (`bycolumns`).
-#' @details
-#' - Why a vector of counts is returned for a matrix/dataframe: The function is designed to provide a flexible and
-#'   comprehensive overview, allowing for quick aggregation and summary statistics which are essential for analysis.
+#' @param dt A vector (including factors and Dates), data frame, or matrix in which to count the occurrences of `value`.
+#' @param value The value to count within `dt`; defaults to "nonblanks". Can be "blanks", "nonblanks", or any other value.
+#' @param bycolumns Logical; if TRUE, counts by columns when `dt` is a matrix or data frame, otherwise counts by rows.
+#' @return For a vector, a single number. For a matrix or data frame (whatever its number of rows), a numeric
+#'   vector with one count per column (or per row when `bycolumns` is FALSE), named by the column (or row) names.
 #' @examples
 #' vec <- c(1, NA, 3, 4, NA, 6)
-#' countvalues(vec, "nonblanks")  # Returns 4
-#' countvalues(vec, "blanks")     # Returns 2
-#' countvalues(vec, 3)            # Returns 1
+#' countvalues(vec, "nonblanks")  # 4
+#' countvalues(vec, "blanks")     # 2
+#' countvalues(vec, 3)            # 1
 #'
 #' mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-#' countvalues(mat, "blanks", TRUE)  # Returns a 1x3 matrix: 1, 1, 0 (by column)
-#' countvalues(mat, "blanks", FALSE) # Returns a 2x1 matrix: 0, 2 (by row)
+#' countvalues(mat, "blanks", TRUE)  # c(1, 1, 0), one count per column
+#' countvalues(mat, "blanks", FALSE) # c(0, 2), one count per row
 #' @export
-
 countvalues = function(dt, value="nonblanks", bycolumns=TRUE) {
-  output = NULL
-  if (bycolumns) countingby = "columns" else countingby = "rows"
-  dims = NULL
-
-  if (is.data.frame(dt) || is.matrix(dt) || is.array(dt)) {
-    if( nrow(dt) > 1 && ncol(dt) > 1) dims = 2 else dims = 1
-  }
-  else dims = 1 # vectors, factors, Dates and other one-dimensional data
-
-  if (dims == 1) {
-    output = countvalues.vector(dt, value)
-  }
-  else if (dims == 2) {
-    message("\nReceived a matrix, counting by ", countingby)
-    output = countvalues.matrix(dt, value, bycolumns)
-  }
-  return(output)
+  if (is.data.frame(dt) || length(dim(dt)) == 2)
+    return(countvalues.matrix(dt, value, bycolumns))
+  return(countvalues.vector(dt, value))
 }
 
 #' Count Instances of a Specified Value in a Vector
 #'
 #' This function counts the number of times a specified value occurs in a vector.
-#' It utilizes a check function to determine the presence of the value, which enhances efficiency,
-#' especially when called repeatedly within loops, by avoiding redundant definitions of the check function.
 #'
 #' @param dt Input data which will be treated as a vector. It can be of any class that is coercible to a vector.
-#' @param value The value to count in `dt`. Can be "blanks", "nonblanks", or a numeric value.
-#' @param checkfunc An optional function parameter that determines how values are checked against `value`.
-#' If not provided, `get_checkfunction(value)` is used to generate this function.
-#' @return An integer count of `value` within `dt`.
-#' @details
-#' The function forces the input data into vector form, ensuring uniformity in processing and the accuracy of count results.
-#' Utilizing a pre-defined or externally provided `checkfunc` optimizes performance when this function is used in iterative processes.
+#' @param value The value to count in `dt`. Can be "blanks", "nonblanks", or any other value.
+#' @param checkfunc An optional vectorised function that returns 1 for each element to count and 0 otherwise.
+#' If not provided, one is built from `value`.
+#' @return A single number: the count of `value` within `dt`.
 #' @examples
 #' vec <- c(1, NA, 3, 4, NA, 6)
-#' countvalues.vector(vec, "nonblanks")  # Returns 4
-#' countvalues.vector(vec, "blanks")     # Returns 2
-#' countvalues.vector(vec, 3)            # Returns 1
+#' countvalues.vector(vec, "nonblanks")  # 4
+#' countvalues.vector(vec, "blanks")     # 2
+#' countvalues.vector(vec, 3)            # 1
 #' @export
-
 countvalues.vector = function(dt, value, checkfunc=NULL) {
-  dt = as.vector(as.matrix(dt)) # force conversion to a vector whatever the original class was
-  count = 0
-
+  if (is.data.frame(dt)) dt = unlist(dt, use.names = FALSE)
   if(is.null(checkfunc)) checkfunc = get_checkfunction(value)
-
-  # count instances
-  for (i in dt) count = count + checkfunc(i)
-  return (count)
+  return(sum(checkfunc(dt)))
 }
 
-
-
-
-#' Count Instances of a Specified Value in a Matrix
+#' Count Instances of a Specified Value in a Matrix or Data Frame
 #'
-#' Counts the instances of a specified value in a matrix, returning a vector of integer counts.
-#' The function can count across either columns or rows as specified.
+#' Counts the instances of a specified value in each column (or row) of a matrix or data frame.
 #'
-#' @param dt A matrix in which to count the occurrences of `value`.
-#' @param value The value to count within `dt`; can be "blanks", "nonblanks", or a numeric value.
+#' @param dt A matrix or data frame in which to count the occurrences of `value`.
+#' @param value The value to count within `dt`; can be "blanks", "nonblanks", or any other value.
 #' @param bycolumns Logical; determines the dimension along which to count:
 #'                  if TRUE (default), counts are performed by columns; if FALSE, by rows.
-#' @return A matrix where each element in the specified dimension (row or column) contains the count of `value`.
-#' @details
-#' Utilizes a check function obtained from `get_checkfunction` to perform the counts, optimizing performance by reusing this
-#' function across multiple counts. This is especially beneficial for large matrices.
+#' @return A numeric vector with one count per column (or row), named by the column (or row) names.
 #' @examples
 #' mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-#' countvalues.matrix(mat, "blanks", TRUE)  # 1x3 matrix: 1, 1, 0 (blanks by column)
-#' countvalues.matrix(mat, "blanks", FALSE) # 2x1 matrix: 0, 2 (blanks by row)
-#' countvalues.matrix(mat, 2, TRUE)         # 1x3 matrix: 0, 1, 0 ('2's by column)
+#' countvalues.matrix(mat, "blanks", TRUE)  # c(1, 1, 0): blanks by column
+#' countvalues.matrix(mat, "blanks", FALSE) # c(0, 2): blanks by row
+#' countvalues.matrix(mat, 2, TRUE)         # c(0, 1, 0): '2's by column
 #' @export
-
 countvalues.matrix = function(dt, value, bycolumns=TRUE) {
   checkfunc = get_checkfunction(value)
-  if (bycolumns == TRUE) {
-    results = matrix(nrow=1, ncol=ncol(dt))
-    for (i in 1:ncol(dt)) {
-      results[1,i] = countvalues.vector(dt[,i], value, checkfunc)
-    }
-  }
-  else {
-    results = matrix(nrow=nrow(dt), ncol=1)
-    for (i in 1:nrow(dt)) {
-      results[i,1] = countvalues.vector(dt[i,], value, checkfunc)
-    }
-  }
-  return (results)
+  # one column at a time, so each column keeps its own type
+  hits = if (is.data.frame(dt)) vapply(dt, checkfunc, numeric(nrow(dt)))
+         else apply(dt, 2, checkfunc)
+  hits = matrix(hits, nrow = nrow(dt), dimnames = list(rownames(dt), colnames(dt)))
+  if (bycolumns) counts = colSums(hits) else counts = rowSums(hits)
+  return(counts)
 }
-

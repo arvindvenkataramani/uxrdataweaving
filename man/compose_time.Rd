@@ -2,7 +2,7 @@
 % Please edit documentation in R/time-utils.r
 \name{compose_time}
 \alias{compose_time}
-\title{Compose POSIXlt DateTime from Date and Time Strings}
+\title{Compose POSIXct DateTime from Date and Time Strings}
 \usage{
 compose_time(datestring, dateformat, timestring, timeformat)
 }
@@ -16,10 +16,10 @@ compose_time(datestring, dateformat, timestring, timeformat)
 \item{timeformat}{A string that specifies the format of the \code{timestring}.}
 }
 \value{
-A POSIXlt datetime object representing the combined date and time.
+A POSIXct datetime object representing the combined date and time.
 }
 \description{
-This function creates a POSIXlt datetime object from separate date and time strings according to specified formats.
+This function creates a POSIXct datetime object from separate date and time strings according to specified formats.
 }
 \details{
 The function trims any leading or trailing whitespace from the input strings and formats before combining them.
@@ -27,5 +27,5 @@ This ensures that the datetime creation process is robust to formatting inconsis
 }
 \examples{
 compose_time("2023-04-14", "\%Y-\%m-\%d", "11:00:00", "\%H:\%M:\%S")
-# Returns a POSIXlt datetime for April 14th, 2023 at 11:00:00
+# Returns a POSIXct datetime for April 14th, 2023 at 11:00:00
 }

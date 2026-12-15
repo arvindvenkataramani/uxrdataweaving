@@ -46,7 +46,7 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
     if (name %in% names(wesanderson::wes_palettes)) {
       # asking for more colours than the palette has needs interpolation
       if (ncolours > length(wesanderson::wes_palettes[[name]])) type <- "continuous"
-      palette <- wes_palette(name, ncolours, type = type)
+      palette <- as.character(wes_palette(name, ncolours, type = type))
       return(palette)
     } else {
       stop("Invalid palette name specified for wesanderson.")

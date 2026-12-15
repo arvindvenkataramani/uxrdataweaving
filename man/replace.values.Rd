@@ -7,21 +7,22 @@
 replace.values(dt, orig, new)
 }
 \arguments{
-\item{dt}{Data frame or matrix in which to replace values.}
+\item{dt}{Vector, matrix or data frame in which to replace values.}
 
-\item{orig}{The original value(s) to be replaced.}
+\item{orig}{The original value(s) to be replaced. \code{NA} may be one of them.}
 
-\item{new}{The new value(s) to replace with.}
+\item{new}{The single value to replace them with.}
 }
 \value{
-A data frame or matrix with the values replaced.
+An object of the same shape as \code{dt}: a data frame stays a data frame and
+a matrix stays a matrix. Each data frame column keeps its type unless \code{new}
+requires a broader one (for example a character \code{new} in a numeric column).
+For factors, matching levels are renamed to \code{new}.
 }
 \description{
-Replaces occurrences of \code{orig} with \code{new} in a data frame or matrix.
+Replaces occurrences of \code{orig} with \code{new} in a vector, matrix or data frame.
 }
 \examples{
-\dontrun{
-data(mtcars)
-new_mtcars <- replace.values(mtcars, 21, 100)
-}
+replace.values(c(1, 21, NA), c(21, NA), 0)
+head(replace.values(mtcars, 21, 100))
 }

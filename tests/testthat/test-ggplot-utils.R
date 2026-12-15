@@ -37,3 +37,9 @@ test_that("plot_dendrogram accepts a dendrogram object and options", {
   expect_s3_class(p, "ggplot")
   expect_s3_class(plot_dendrogram(hc, nclusters = 3), "ggplot")
 })
+
+test_that("get_palette returns a plain character vector for every family", {
+  expect_identical(class(get_palette("RColorBrewer", "Set1", 4)), "character")
+  expect_identical(class(get_palette("viridis", "magma", 4)), "character")
+  expect_identical(class(get_palette("wesanderson", "Zissou1", 4)), "character")
+})

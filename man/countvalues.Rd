@@ -7,36 +7,28 @@
 countvalues(dt, value = "nonblanks", bycolumns = TRUE)
 }
 \arguments{
-\item{dt}{A vector, dataframe, or matrix in which to count the occurrences of \code{value}.}
+\item{dt}{A vector (including factors and Dates), data frame, or matrix in which to count the occurrences of \code{value}.}
 
-\item{value}{The value to count within \code{dt}; defaults to "nonblanks". Can be "blanks", "nonblanks", or a numeric value.}
+\item{value}{The value to count within \code{dt}; defaults to "nonblanks". Can be "blanks", "nonblanks", or any other value.}
 
-\item{bycolumns}{Logical; if TRUE, counts by columns when \code{dt} is a matrix or dataframe, otherwise counts by rows.}
+\item{bycolumns}{Logical; if TRUE, counts by columns when \code{dt} is a matrix or data frame, otherwise counts by rows.}
 }
 \value{
-Depending on the input data structure:
-- For a vector, returns an integer count of \code{value}.
-- For a matrix or dataframe, returns a vector of counts by the specified dimension (\code{bycolumns}).
+For a vector, a single number. For a matrix or data frame (whatever its number of rows), a numeric
+vector with one count per column (or per row when \code{bycolumns} is FALSE), named by the column (or row) names.
 }
 \description{
-Given a vector, dataframe, or matrix, this function counts the number of times a specified value occurs.
-The function can handle "blanks", "nonblanks", or a numeric value. It can be configured to count by columns
-or rows. When provided a matrix or dataframe, returning a vector of counts. For a vector, it returns a single integer.
-}
-\details{
--- why return a vector? i don't remember why I made it that way
-\itemize{
-\item Why a vector of counts is returned for a matrix/dataframe: The function is designed to provide a flexible and
-comprehensive overview, allowing for quick aggregation and summary statistics which are essential for analysis.
-}
+Given a vector, data frame, or matrix, this function counts the number of times a specified value occurs.
+The function can handle "blanks", "nonblanks", or any other value. A blank is \code{NA}, an empty string, or a
+string of only whitespace.
 }
 \examples{
 vec <- c(1, NA, 3, 4, NA, 6)
-countvalues(vec, "nonblanks")  # Returns 4
-countvalues(vec, "blanks")     # Returns 2
-countvalues(vec, 3)            # Returns 1
+countvalues(vec, "nonblanks")  # 4
+countvalues(vec, "blanks")     # 2
+countvalues(vec, 3)            # 1
 
 mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-countvalues(mat, "blanks", TRUE)  # Returns a 1x3 matrix: 1, 1, 0 (by column)
-countvalues(mat, "blanks", FALSE) # Returns a 2x1 matrix: 0, 2 (by row)
+countvalues(mat, "blanks", TRUE)  # c(1, 1, 0), one count per column
+countvalues(mat, "blanks", FALSE) # c(0, 2), one count per row
 }

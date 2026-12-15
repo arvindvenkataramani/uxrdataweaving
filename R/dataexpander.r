@@ -121,7 +121,7 @@ map_delim = function(dt, sourcecol, targetcolstart, targetrange, value, targetmi
 
 # TRUE for NA, NULL, or a string that is empty or only whitespace
 is_blank_cell = function(x) {
-  length(x) == 0 || is.na(x) || (is.character(x) || is.factor(x)) && trimws(as.character(x)) == ""
+  length(x) == 0 || is_blank(x)
 }
 
 # read one source cell or delimited item as a number; NA if it isn't one

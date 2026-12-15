@@ -41,3 +41,9 @@ test_that("calc_speed reports the row count", {
                    distance = c(0, 10))
   expect_output(calc_speed(df, "speed", "time", "distance"), "Finished processing 2 rows")
 })
+
+test_that("compose_time returns POSIXct like column.replace.str2time", {
+  t <- compose_time("2023-04-14", "%Y-%m-%d", "11:00:00", "%H:%M:%S")
+  expect_s3_class(t, "POSIXct")
+  expect_equal(format(t, "%Y-%m-%d %H:%M:%S"), "2023-04-14 11:00:00")
+})

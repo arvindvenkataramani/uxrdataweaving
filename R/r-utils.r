@@ -44,55 +44,97 @@ fcatln <- function(...) {
 
 #' Replace Values in Data Table
 #'
-#' Replaces occurrences of \code{orig} with \code{new} in a data frame or matrix.
+#' Replaces occurrences of `orig` with `new` in a vector, matrix or data frame.
 #'
-#' @param dt Data frame or matrix in which to replace values.
-#' @param orig The original value(s) to be replaced.
-#' @param new The new value(s) to replace with.
-#' @return A data frame or matrix with the values replaced.
+#' @param dt Vector, matrix or data frame in which to replace values.
+#' @param orig The original value(s) to be replaced. `NA` may be one of them.
+#' @param new The single value to replace them with.
+#' @return An object of the same shape as `dt`: a data frame stays a data frame and
+#'   a matrix stays a matrix. Each data frame column keeps its type unless `new`
+#'   requires a broader one (for example a character `new` in a numeric column).
+#'   For factors, matching levels are renamed to `new`.
 #' @examples
-#' \dontrun{
-#' data(mtcars)
-#' new_mtcars <- replace.values(mtcars, 21, 100)
-#' }
+#' replace.values(c(1, 21, NA), c(21, NA), 0)
+#' head(replace.values(mtcars, 21, 100))
 #' @export
 replace.values <- function(dt, orig, new) {
-  return(apply(dt, c(1, 2), function(x) { if (x == orig) return(new) else return(x) }))
+  replace_in = function(x) {
+    if (is.factor(x)) {
+      levels(x)[levels(x) %in% orig] = new
+      return(x)
+    }
+    hit = x %in% orig
+    if (any(hit)) x[hit] = new
+    x
+  }
+  if (is.data.frame(dt)) {
+    dt[] = lapply(dt, replace_in)
+    return(dt)
+  }
+  return(replace_in(dt))
 }
 
 
 #' Replace Blank Values in Data Table
 #'
-#' Replaces \code{NA} or \code{NULL} values with a specified value in a data frame or matrix, defaulting to an empty string ("").
+#' Replaces blank entries in a vector, matrix or data frame with a specified value,
+#' defaulting to an empty string (""). A blank is `NA`, an empty string, or a string
+#' of only whitespace, the same definition the `map_*` and `countvalues` functions use.
 #'
-#' @param dt Data frame or matrix to be processed.
-#' @param value The value to use as a replacement for blank (NA or NULL) entries; defaults to an empty string.
-#' @return A data frame or matrix with blank values replaced.
+#' @param dt Vector, matrix or data frame to be processed.
+#' @param value The value to put in place of blank entries; defaults to an empty string.
+#' @return An object of the same shape as `dt`: a data frame stays a data frame and
+#'   a matrix stays a matrix. Columns without blanks are left untouched. A column
+#'   that has blanks takes the type needed to hold `value`, so with the default `""`
+#'   a numeric column with `NA`s becomes character (without padding). For factors,
+#'   `value` is added as a level.
 #' @examples
-#' \dontrun{
-#' data(mtcars)
-#' mtcars_clean <- replace.blanks(mtcars)
-#' }
+#' replace.blanks(c("a", "", NA))
+#' replace.blanks(data.frame(n = c(1, NA), s = c("x", " ")), "-")
 #' @export
 replace.blanks <- function(dt, value="") {
-  return(apply(dt, c(1, 2), function(x) { if (is.na(x) || is.null(x)) return(value) else return(x) }))
+  fill = function(x) {
+    hit = is_blank(x)
+    if (!any(hit)) return(x)
+    if (is.factor(x)) {
+      levels(x) = union(levels(x), as.character(value))
+      x[hit] = as.character(value)
+      return(x)
+    }
+    x[hit] = value
+    x
+  }
+  if (is.data.frame(dt)) {
+    dt[] = lapply(dt, fill)
+    return(dt)
+  }
+  return(fill(dt))
 }
 
 
 
 #' Reverse Rows of Data Table
 #'
-#' Reverses the order of rows in a data frame or matrix and returns the modified data table.
+#' Reverses the order of rows in a data frame, matrix or two-way table, or the order
+#' of elements in a vector.
 #'
-#' @param dt Data frame or matrix whose rows are to be reversed.
-#' @return A data frame or matrix with rows in reverse order.
+#' @param dt Data frame, matrix, table or vector to reverse.
+#' @return An object of the same shape and class as `dt`, in reverse row order.
+#'   One-column data frames stay data frames, and zero-row inputs come back empty.
 #' @examples
-#' \dontrun{
-#' data(iris)
-#' reversed_iris <- reverse.rows(iris)
-#' }
+#' reverse.rows(head(iris, 3))
+#' reverse.rows(1:3)
 #' @export
 reverse.rows <- function(dt) {
-  return(dt[nrow(dt):1, ])
+  if (is.null(dim(dt))) return(rev(dt))
+  return(dt[rev(seq_len(nrow(dt))), , drop = FALSE])
 }
 
+
+# vectorised test for blank entries: NA, or a string (or factor level) that is empty or only whitespace
+is_blank = function(x) {
+  blank = is.na(x)
+  if (is.character(x) || is.factor(x)) blank = blank | trimws(as.character(x)) == ""
+  if (is.matrix(x)) dim(blank) = dim(x)
+  blank
+}
