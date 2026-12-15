@@ -2,7 +2,7 @@
 % Please edit documentation in R/r-utils.r
 \name{reverse.rows}
 \alias{reverse.rows}
-\title{Reverse Rows of Data Table}
+\title{Reverse the Row Order of a Table}
 \usage{
 reverse.rows(dt)
 }
@@ -15,9 +15,16 @@ One-column data frames stay data frames, and zero-row inputs come back empty.
 }
 \description{
 Reverses the order of rows in a data frame, matrix or two-way table, or the order
-of elements in a vector.
+of elements in a vector. Handy before a horizontal bar chart, which draws
+the first row at the bottom: reversing puts the first category at the top.
 }
 \examples{
 reverse.rows(head(iris, 3))
 reverse.rows(1:3)
 }
+\seealso{
+Other data cleaning functions:
+\code{\link[=replace.blanks]{replace.blanks()}},
+\code{\link[=replace.values]{replace.values()}}
+}
+\concept{data cleaning functions}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/dataexpander.r
 \name{map_delim}
 \alias{map_delim}
-\title{Map Delimited Values from a Source Column to Target Columns}
+\title{Spread a Multi-Select Answer Stored in One Cell into One Column per Option}
 \usage{
 map_delim(
   dt,
@@ -15,41 +15,70 @@ map_delim(
 )
 }
 \arguments{
-\item{dt}{A data frame containing the source and target columns.}
+\item{dt}{A data frame holding both the source column and the (usually
+empty) target columns.}
 
-\item{sourcecol}{An integer indicating the index of the source column containing delimited values.}
+\item{sourcecol}{Integer. Index of the column holding the delimited codes.
+It may be character, numeric (a single code per cell) or factor.}
 
-\item{targetcolstart}{An integer indicating the starting index of the target columns.}
+\item{targetcolstart}{Integer. Index of the first target column, the one
+for option code \code{targetmin}.}
 
-\item{targetrange}{An integer specifying the number of consecutive columns to consider as target columns starting from \code{targetcolstart}.}
+\item{targetrange}{Integer. How many consecutive target columns there are:
+one per possible option.}
 
-\item{value}{The value to assign to the target column cells; can be a static value or 'rank' to assign ranking based on item position within the delimited list.}
+\item{value}{What to write into each matched target cell: any value (for
+example \code{1}, \code{TRUE} or \code{"x"}), or the string \code{"rank"} to write the list
+position instead.}
 
-\item{targetmin}{The code that maps to the first target column (defaults to 1).}
+\item{targetmin}{Integer. The option code that maps to the first target
+column. Defaults to 1; use 0 if options are numbered from 0.}
 
-\item{sep}{The delimiter between items in a cell (defaults to ",").}
+\item{sep}{String. The delimiter between codes in a cell. Defaults to \code{","}.}
 }
 \value{
-A data frame with modified target columns based on the mapped values from the source column.
+\code{dt}, a data frame of the same shape, with the target cells filled
+in. Cells for options not chosen are left as they were.
 }
 \description{
-This function parses and maps delimited numeric values from a specified source column
-in a data frame to target columns. It facilitates dynamic data reassignment based on
-delimited values within single, source column cells.
+Multi-select ("check all that apply") questions are often exported as a
+single cell listing the chosen option codes, such as \code{"1,3,5"}.
+\code{map_delim()} turns that into one column per option, so each option can be
+counted, compared or correlated directly.
 }
 \details{
-the delimited numbers are the columns to be mapped to
-if parameter value='rank' then the number stored is the position in delimited list, else it is value
+Each code in a cell points to a target column: code \code{targetmin} goes to the
+first target column, \code{targetmin + 1} to the second, and so on. That target
+cell is set to \code{value}, or with \code{value = "rank"}, to the code's position in
+the list (1 for the first code listed, 2 for the second, ...), which suits
+ranking questions exported as an ordered list.
 
-Cells that are \code{NA}, empty or only whitespace are skipped. Items are read as decimal
-numbers, ignoring surrounding whitespace; an item that is not a number is skipped with a
-warning. Codes must be whole numbers between \code{targetmin} and \code{targetmin + targetrange - 1}.
+Cells that are \code{NA}, empty or only whitespace are skipped, and the
+number skipped is reported. Codes are read as decimal numbers, ignoring
+surrounding spaces, so \code{"08"} is 8. An item that is not a number (such as
+the empty item in \code{"1,,2"}) is skipped with a warning, because it can make
+ranks unreliable. A code listed twice in one cell gives a warning, and the
+later position wins. Codes must be whole numbers from \code{targetmin} to
+\code{targetmin + targetrange - 1}; anything else stops with an error naming the
+row. Prints a one-line summary when it finishes.
 }
 \examples{
-dt <- data.frame(matrix(ncol = 5, nrow = 3))
-dt[1, 2] <- "1,3"
-map_delim(dt, 2, 3, 3, "value")
+# "Which features do you use?" with options 1-3, exported as one column.
+answers <- data.frame(used = c("1,3", "2", ""),
+                      feature1 = NA, feature2 = NA, feature3 = NA)
+map_delim(answers, sourcecol = 1, targetcolstart = 2, targetrange = 3, value = 1)
+
+# The same cells read as a ranking: the first code listed gets rank 1.
+map_delim(answers, 1, 2, 3, value = "rank")
+}
+\seealso{
+Other survey data functions:
+\code{\link[=countvalues]{countvalues()}},
+\code{\link[=countvalues.matrix]{countvalues.matrix()}},
+\code{\link[=countvalues.vector]{countvalues.vector()}},
+\code{\link[=map_colrange]{map_colrange()}}
 }
 \author{
 Arvind Venkataramani
 }
+\concept{survey data functions}

@@ -2,33 +2,55 @@
 % Please edit documentation in R/summarizer.r
 \name{countvalues}
 \alias{countvalues}
-\title{Count Occurrences of a Specified Value in Data Structures}
+\title{Count Answers, Blanks or a Specific Value}
 \usage{
 countvalues(dt, value = "nonblanks", bycolumns = TRUE)
 }
 \arguments{
-\item{dt}{A vector (including factors and Dates), data frame, or matrix in which to count the occurrences of \code{value}.}
+\item{dt}{A vector (including factors and Dates), data frame, or matrix.}
 
-\item{value}{The value to count within \code{dt}; defaults to "nonblanks". Can be "blanks", "nonblanks", or any other value.}
+\item{value}{What to count: \code{"nonblanks"} (the default), \code{"blanks"}, or any
+other value, which is matched exactly; \code{NA} cells never match.}
 
-\item{bycolumns}{Logical; if TRUE, counts by columns when \code{dt} is a matrix or data frame, otherwise counts by rows.}
+\item{bycolumns}{Logical. For a data frame or matrix, count per column
+(\code{TRUE}, the default) or per row (\code{FALSE}). Ignored for vectors.}
 }
 \value{
-For a vector, a single number. For a matrix or data frame (whatever its number of rows), a numeric
-vector with one count per column (or per row when \code{bycolumns} is FALSE), named by the column (or row) names.
+For a vector, a single number. For a data frame or matrix (whatever
+its number of rows), a numeric vector with one count per column (or per
+row), named by the column (or row) names.
 }
 \description{
-Given a vector, data frame, or matrix, this function counts the number of times a specified value occurs.
-The function can handle "blanks", "nonblanks", or any other value. A blank is \code{NA}, an empty string, or a
-string of only whitespace.
+Counts how often a value occurs in a vector, or in each column (or row) of a
+data frame or matrix. Typical uses: how many participants answered each
+question (\code{"nonblanks"}), how many skipped it (\code{"blanks"}), or how many
+chose each option after \code{\link[=map_delim]{map_delim()}} or \code{\link[=map_colrange]{map_colrange()}} has spread the
+answers into one column per option.
+}
+\details{
+A blank is \code{NA}, an empty string, or a string of only whitespace, the same
+definition \code{\link[=replace.blanks]{replace.blanks()}} and the \verb{map_*} functions use.
+
+Reports what it is counting with a message; wrap the call in
+\code{\link[=suppressMessages]{suppressMessages()}} to silence it.
 }
 \examples{
-vec <- c(1, NA, 3, 4, NA, 6)
-countvalues(vec, "nonblanks")  # 4
-countvalues(vec, "blanks")     # 2
-countvalues(vec, 3)            # 1
-
-mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-countvalues(mat, "blanks", TRUE)  # c(1, 1, 0), one count per column
-countvalues(mat, "blanks", FALSE) # c(0, 2), one count per row
+# Survey responses: one row per participant
+responses <- data.frame(age = c(34, NA, 51),
+                        role = c("designer", "", "researcher"),
+                        satisfaction = c(4, 5, 4))
+countvalues(responses, "nonblanks")       # answers per question
+countvalues(responses, "blanks", FALSE)   # questions skipped per participant
+countvalues(responses$satisfaction, 4)    # how many gave a 4
 }
+\seealso{
+\code{\link[=countvalues.vector]{countvalues.vector()}} and \code{\link[=countvalues.matrix]{countvalues.matrix()}}, which this
+function calls.
+
+Other survey data functions:
+\code{\link[=countvalues.matrix]{countvalues.matrix()}},
+\code{\link[=countvalues.vector]{countvalues.vector()}},
+\code{\link[=map_colrange]{map_colrange()}},
+\code{\link[=map_delim]{map_delim()}}
+}
+\concept{survey data functions}

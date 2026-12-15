@@ -19,26 +19,38 @@ get_checkfunction = function(value) {
   return(checkfunc)
 }
 
-#' Count Occurrences of a Specified Value in Data Structures
+#' Count Answers, Blanks or a Specific Value
 #'
-#' Given a vector, data frame, or matrix, this function counts the number of times a specified value occurs.
-#' The function can handle "blanks", "nonblanks", or any other value. A blank is `NA`, an empty string, or a
-#' string of only whitespace.
+#' Counts how often a value occurs in a vector, or in each column (or row) of a
+#' data frame or matrix. Typical uses: how many participants answered each
+#' question (`"nonblanks"`), how many skipped it (`"blanks"`), or how many
+#' chose each option after [map_delim()] or [map_colrange()] has spread the
+#' answers into one column per option.
 #'
-#' @param dt A vector (including factors and Dates), data frame, or matrix in which to count the occurrences of `value`.
-#' @param value The value to count within `dt`; defaults to "nonblanks". Can be "blanks", "nonblanks", or any other value.
-#' @param bycolumns Logical; if TRUE, counts by columns when `dt` is a matrix or data frame, otherwise counts by rows.
-#' @return For a vector, a single number. For a matrix or data frame (whatever its number of rows), a numeric
-#'   vector with one count per column (or per row when `bycolumns` is FALSE), named by the column (or row) names.
+#' A blank is `NA`, an empty string, or a string of only whitespace, the same
+#' definition [replace.blanks()] and the `map_*` functions use.
+#'
+#' @param dt A vector (including factors and Dates), data frame, or matrix.
+#' @param value What to count: `"nonblanks"` (the default), `"blanks"`, or any
+#'   other value, which is matched exactly; `NA` cells never match.
+#' @param bycolumns Logical. For a data frame or matrix, count per column
+#'   (`TRUE`, the default) or per row (`FALSE`). Ignored for vectors.
+#' @return For a vector, a single number. For a data frame or matrix (whatever
+#'   its number of rows), a numeric vector with one count per column (or per
+#'   row), named by the column (or row) names.
+#' @details Reports what it is counting with a message; wrap the call in
+#'   [suppressMessages()] to silence it.
+#' @family survey data functions
+#' @seealso [countvalues.vector()] and [countvalues.matrix()], which this
+#'   function calls.
 #' @examples
-#' vec <- c(1, NA, 3, 4, NA, 6)
-#' countvalues(vec, "nonblanks")  # 4
-#' countvalues(vec, "blanks")     # 2
-#' countvalues(vec, 3)            # 1
-#'
-#' mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
-#' countvalues(mat, "blanks", TRUE)  # c(1, 1, 0), one count per column
-#' countvalues(mat, "blanks", FALSE) # c(0, 2), one count per row
+#' # Survey responses: one row per participant
+#' responses <- data.frame(age = c(34, NA, 51),
+#'                         role = c("designer", "", "researcher"),
+#'                         satisfaction = c(4, 5, 4))
+#' countvalues(responses, "nonblanks")       # answers per question
+#' countvalues(responses, "blanks", FALSE)   # questions skipped per participant
+#' countvalues(responses$satisfaction, 4)    # how many gave a 4
 #' @export
 countvalues = function(dt, value="nonblanks", bycolumns=TRUE) {
   if (is.data.frame(dt) || length(dim(dt)) == 2)
@@ -46,20 +58,25 @@ countvalues = function(dt, value="nonblanks", bycolumns=TRUE) {
   return(countvalues.vector(dt, value))
 }
 
-#' Count Instances of a Specified Value in a Vector
+#' Count a Value in a Vector
 #'
-#' This function counts the number of times a specified value occurs in a vector.
+#' The one-dimensional case of [countvalues()]: counts how often a value, a
+#' blank or a non-blank occurs in a vector. A data frame is treated as one long
+#' vector of all its cells.
 #'
-#' @param dt Input data which will be treated as a vector. It can be of any class that is coercible to a vector.
-#' @param value The value to count in `dt`. Can be "blanks", "nonblanks", or any other value.
-#' @param checkfunc An optional vectorised function that returns 1 for each element to count and 0 otherwise.
-#' If not provided, one is built from `value`.
+#' @param dt A vector (including factors and Dates), or a data frame to count
+#'   across all of its cells.
+#' @param value What to count: `"blanks"`, `"nonblanks"`, or any other value.
+#' @param checkfunc Optional. A vectorised function returning 1 for each
+#'   element to count and 0 otherwise; built from `value` when `NULL`. Mainly
+#'   for internal use.
 #' @return A single number: the count of `value` within `dt`.
 #' @examples
 #' vec <- c(1, NA, 3, 4, NA, 6)
 #' countvalues.vector(vec, "nonblanks")  # 4
 #' countvalues.vector(vec, "blanks")     # 2
 #' countvalues.vector(vec, 3)            # 1
+#' @family survey data functions
 #' @export
 countvalues.vector = function(dt, value, checkfunc=NULL) {
   if (is.data.frame(dt)) dt = unlist(dt, use.names = FALSE)
@@ -67,20 +84,23 @@ countvalues.vector = function(dt, value, checkfunc=NULL) {
   return(sum(checkfunc(dt)))
 }
 
-#' Count Instances of a Specified Value in a Matrix or Data Frame
+#' Count a Value in Each Column or Row
 #'
-#' Counts the instances of a specified value in each column (or row) of a matrix or data frame.
+#' The two-dimensional case of [countvalues()]: counts how often a value, a
+#' blank or a non-blank occurs in each column (or each row) of a data frame or
+#' matrix. Each data frame column is checked with its own type.
 #'
-#' @param dt A matrix or data frame in which to count the occurrences of `value`.
-#' @param value The value to count within `dt`; can be "blanks", "nonblanks", or any other value.
-#' @param bycolumns Logical; determines the dimension along which to count:
-#'                  if TRUE (default), counts are performed by columns; if FALSE, by rows.
+#' @param dt A data frame or matrix.
+#' @param value What to count: `"blanks"`, `"nonblanks"`, or any other value.
+#' @param bycolumns Logical. Count per column (`TRUE`, the default) or per
+#'   row (`FALSE`).
 #' @return A numeric vector with one count per column (or row), named by the column (or row) names.
 #' @examples
 #' mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
 #' countvalues.matrix(mat, "blanks", TRUE)  # c(1, 1, 0): blanks by column
 #' countvalues.matrix(mat, "blanks", FALSE) # c(0, 2): blanks by row
 #' countvalues.matrix(mat, 2, TRUE)         # c(0, 1, 0): '2's by column
+#' @family survey data functions
 #' @export
 countvalues.matrix = function(dt, value, bycolumns=TRUE) {
   checkfunc = get_checkfunction(value)

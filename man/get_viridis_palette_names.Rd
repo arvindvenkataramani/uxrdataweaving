@@ -2,15 +2,29 @@
 % Please edit documentation in R/palette-utils.R
 \name{get_viridis_palette_names}
 \alias{get_viridis_palette_names}
-\title{Convenience function to get documented viridis palette names with their
-corresponding option letters}
+\title{List the Viridis Palettes}
 \usage{
 get_viridis_palette_names()
 }
 \value{
-a data frame containing 'name' and 'option' columns
+A data frame with one row per palette and two character columns:
+\code{name} (such as \code{"magma"}) and \code{option} (such as \code{"A"}).
 }
 \description{
-Convenience function to get documented viridis palette names with their
-corresponding option letters
+The names \code{\link[=get_palette]{get_palette()}} accepts for \code{family = "viridis"}, with the option
+letter each corresponds to in \code{\link[viridis:viridis]{viridis::viridis()}} and the ggplot2
+\verb{scale_*_viridis_*()} functions.
 }
+\examples{
+get_viridis_palette_names()
+}
+\seealso{
+Other palette functions:
+\code{\link[=get_palette]{get_palette()}},
+\code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}},
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}},
+\code{\link[=plot_palette]{plot_palette()}},
+\code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}},
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}}
+}
+\concept{palette functions}

@@ -2,35 +2,46 @@
 % Please edit documentation in R/time-utils.r
 \name{calc_speed}
 \alias{calc_speed}
-\title{Calculate Speed from Time and Distance Values in a Data Frame}
+\title{Calculate Speed Between Consecutive Rows}
 \usage{
 calc_speed(speed_data, speed_column, time_column, distance_column)
 }
 \arguments{
-\item{speed_data}{A data frame containing at least the time and distance columns.}
+\item{speed_data}{A data frame with one row per observation, in time order.}
 
-\item{speed_column}{The name or index of the column in \code{speed_data} where the calculated speeds should be stored.}
+\item{speed_column}{Name or index of the column to store speeds in. It is
+created if it doesn't exist.}
 
-\item{time_column}{The name or index of the column containing time values.}
+\item{time_column}{Name or index of the column of timestamps (POSIXct, as
+produced by \code{\link[=column.replace.str2time]{column.replace.str2time()}} or \code{\link[=compose_time]{compose_time()}}).}
 
-\item{distance_column}{The name or index of the column containing distance values.}
+\item{distance_column}{Name or index of the column of cumulative distance
+(for example odometer readings), as numbers.}
 }
 \value{
-A data frame with the \code{speed_column} updated to contain calculated speeds based on the provided time and distance data.
+\code{speed_data}, with \code{speed_column} filled in. The first row has no
+previous row, so its speed is left as it was (\code{NA} for a new column).
 }
 \description{
-This function calculates the speed for each row in a data frame based on time and distance values.
-It appends the calculated speed to a specified column.
+For time-stamped location or progress logs (for example a GPS trace from a
+driving or field study), calculates the speed between each row and the one
+before it: distance travelled divided by time elapsed, in distance units
+per hour.
 }
 \details{
-The function iterates through each row, calculates the difference in distance (\code{dx}) and the difference in time (\code{dt}) from the previous row,
-then computes the speed using the formula \code{speed = dx / (dt / 3600)} (time in seconds converted to hours).
-The first row's speed is not calculated as there's no previous row to compare with.
+Speed is \verb{(distance - previous distance) / (seconds elapsed / 3600)}. Two rows with the same timestamp give \code{Inf} or \code{NaN}. Prints a
+one-line summary when it finishes.
 }
 \examples{
-# Creating a data frame
-df <- data.frame(time = as.POSIXct(c('2021-01-01 01:00:00', '2021-01-01 02:00:00')),
-                 distance = c(0, 100))
-df <- calc_speed(df, 'speed', 'time', 'distance')
-# df now has a new column 'speed' with the calculated speeds
+trip <- data.frame(time = as.POSIXct(c("2021-01-01 01:00:00", "2021-01-01 02:00:00",
+                                       "2021-01-01 02:30:00"), tz = "UTC"),
+                   km = c(0, 60, 100))
+calc_speed(trip, "kmh", "time", "km")  # NA, 60, 80
 }
+\seealso{
+Other time functions:
+\code{\link[=column.replace.str2time]{column.replace.str2time()}},
+\code{\link[=compose_time]{compose_time()}},
+\code{\link[=strip_timezone]{strip_timezone()}}
+}
+\concept{time functions}

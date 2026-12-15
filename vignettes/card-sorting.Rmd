@@ -1,0 +1,152 @@
+---
+title: "Analysing a card sort"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Analysing a card sort}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+```
+
+In a card sort, each participant groups a set of cards (features, pages,
+content items) in whatever way makes sense to them. The question is which
+cards people consistently put together, because those groupings reflect how
+they think about the content and suggest a navigation structure or
+information architecture.
+
+This vignette goes from raw card sort results to a clustered dendrogram, and
+then compares two groups of participants.
+
+```{r setup}
+library(uxrdataweaving)
+```
+
+## 1. Shape the data
+
+`uxrdataweaving` expects two tables.
+
+**The cards**, one row per card: an ID and the label you want to see in the
+results.
+
+```{r}
+cards <- data.frame(
+  card_number = 1:8,
+  card_label  = c("Billing", "Invoices", "Payment methods", "Profile",
+                  "Password", "Two-factor login", "Notifications", "Email preferences")
+)
+```
+
+**The sorts**, one row for each card a participant placed: who placed it,
+which card, and the name of the group they put it in. Most card sorting tools
+can export this "long" format; if yours exports one row per participant
+instead, reshape it first (for example with `tidyr::pivot_longer()`).
+
+Here are made-up results from six participants. Each participant's groups
+are listed card by card, in card order.
+
+```{r}
+groups <- list(
+  P1 = c("Money", "Money", "Money", "Me", "Security", "Security", "Messages", "Messages"),
+  P2 = c("Pay", "Pay", "Pay", "Account", "Account", "Account", "Alerts", "Alerts"),
+  P3 = c("Billing", "Billing", "Billing", "Profile", "Login", "Login", "Profile", "Profile"),
+  P4 = c("Payments", "Payments", "Payments", "Settings", "Settings", "Settings", "Settings", "Settings"),
+  P5 = c("Money", "Money", "Account", "Account", "Security", "Security", "Comms", "Comms"),
+  P6 = c("Billing", "Billing", "Billing", "You", "Safety", "Safety", "You", "Comms")
+)
+sorts <- data.frame(
+  participant    = rep(names(groups), each = nrow(cards)),
+  card_number    = rep(cards$card_number, length(groups)),
+  category_label = unlist(groups, use.names = FALSE)
+)
+head(sorts, 10)
+```
+
+Group names don't need to match across participants. Only *which cards share
+a group* matters. If a participant left a card unsorted, give that row an
+`NA` category, and it will be ignored.
+
+## 2. Count how often each pair was grouped together
+
+```{r}
+sim <- compute_similarity_matrix(cards, sorts)
+sim
+```
+
+Each cell is the number of participants (out of six) who put that pair of
+cards in the same group. "Billing" and "Invoices" were always together;
+"Billing" and "Password" never were.
+
+Dividing by the number of participants turns the counts into agreement
+proportions, which are easier to compare across studies:
+
+```{r}
+n_participants <- length(unique(sorts$participant))
+agreement <- sim / n_participants
+round(agreement, 2)
+```
+
+## 3. Cluster the cards
+
+Hierarchical clustering needs *distances*, where small means similar. One
+minus the agreement does that: cards always grouped together are 0 apart,
+cards never grouped together are 1 apart. Average linkage is a common choice
+for card sorts.
+
+```{r}
+clusters <- hclust(as.dist(1 - agreement), method = "average")
+```
+
+## 4. Plot the dendrogram
+
+```{r}
+plot_dendrogram(clusters, data_name = "the account settings card sort")
+```
+
+Cards that join low on the tree (near the labels) were grouped together by
+most participants. To see a particular number of groups, colour the
+clusters:
+
+```{r}
+plot_dendrogram(clusters, nclusters = 3, data_name = "the account settings card sort")
+```
+
+Three clusters here read as *payments*, *security*, and *profile and
+communication*. The colours come from `get_palette()`;
+pass your own with the `palette` argument, one colour per cluster:
+
+```{r}
+plot_dendrogram(clusters, nclusters = 3, orientation = "vertical",
+                palette = get_palette("viridis", "viridis", 3),
+                data_name = "the account settings card sort")
+```
+
+The result is an ordinary ggplot object, so you can add titles, themes or
+annotations with `+`, and save it with `ggplot2::ggsave()`.
+
+## 5. Compare two groups of participants
+
+Did different kinds of participants organise the cards differently? Cluster
+each group separately and compare the two dendrograms in a *tanglegram*:
+lines join the same card on each side, and crossing lines show
+disagreement.
+
+```{r}
+cluster_group <- function(ids) {
+  s <- compute_similarity_matrix(cards, sorts[sorts$participant %in% ids, ])
+  as.dendrogram(hclust(as.dist(1 - s / length(ids)), method = "average"))
+}
+dends <- dendextend::dendlist(cluster_group(c("P1", "P2", "P3")),
+                              cluster_group(c("P4", "P5", "P6")))
+
+pdf_path <- tangle_and_save(dends, "Participants 1-3", "Participants 4-6",
+                            filename = file.path(tempdir(), "group-comparison"),
+                            width = 8, height = 5, line_width = 2, align = TRUE)
+basename(pdf_path)
+```
+
+`tangle_and_save()` writes the tanglegram to a PDF, because this kind of plot
+can't be saved from a notebook chunk. With `align = TRUE` it first reorders
+the leaves to reduce crossings, which makes real differences easier to spot.

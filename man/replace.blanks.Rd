@@ -2,7 +2,7 @@
 % Please edit documentation in R/r-utils.r
 \name{replace.blanks}
 \alias{replace.blanks}
-\title{Replace Blank Values in Data Table}
+\title{Fill In Blank Cells}
 \usage{
 replace.blanks(dt, value = "")
 }
@@ -22,8 +22,16 @@ a numeric column with \code{NA}s becomes character (without padding). For factor
 Replaces blank entries in a vector, matrix or data frame with a specified value,
 defaulting to an empty string (""). A blank is \code{NA}, an empty string, or a string
 of only whitespace, the same definition the \verb{map_*} and \code{countvalues} functions use.
+Use it to give skipped questions one consistent marker, such as \code{""},
+\code{"no answer"} or \code{0}.
 }
 \examples{
 replace.blanks(c("a", "", NA))
 replace.blanks(data.frame(n = c(1, NA), s = c("x", " ")), "-")
 }
+\seealso{
+Other data cleaning functions:
+\code{\link[=replace.values]{replace.values()}},
+\code{\link[=reverse.rows]{reverse.rows()}}
+}
+\concept{data cleaning functions}

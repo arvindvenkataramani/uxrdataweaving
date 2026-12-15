@@ -1,28 +1,29 @@
-#' Import Data from File
+#' Read a CSV or Excel File into a Data Frame
 #'
-#' This function reads data from a file into R, supporting various file formats such as XLSX and CSV.
+#' One call for the two formats survey and research tools usually export. The
+#' file type is chosen from the extension (`.csv` or `.xlsx`, in any case).
 #'
-#' @param filename The path to the file to be imported.
-#' @param sheet The sheet number (for XLSX files) or name (for CSV files) to read from (defaults to 1).
-#' @param replaceblanks Logical; determines whether blank values should be replaced with NA (defaults to FALSE).
-#' @param stringsAsFactors Logical; determines whether character vectors should be converted to factors (defaults to FALSE).
-#' @return A data frame containing the imported data.
-#' @details
-#' The function automatically detects the file type based on the extension and uses the appropriate read function.
-#' Supported file types include XLSX and CSV. If the file type is not recognized, an error is thrown.
-#'
-#' For XLSX files, the `openxlsx::read.xlsx` function from the 'openxlsx' package is used to read the data.
-#' For CSV files, the standard `read.csv` function is utilized.
-#'
+#' @param filename Path to the file.
+#' @param sheet For `.xlsx` files, the sheet to read, by number or name.
+#'   Defaults to the first sheet. Ignored for CSV files.
+#' @param replaceblanks Currently ignored. To fill in blank cells after
+#'   importing, use [replace.blanks()].
+#' @param stringsAsFactors Logical. For CSV files, whether text columns become
+#'   factors. Defaults to `FALSE`. Ignored for `.xlsx` files.
+#' @return A data frame with one row per data row of the file.
+#' @details CSV files are read with [utils::read.csv()], so empty text cells
+#'   arrive as `""` and empty numeric cells as `NA`. Excel files are read with
+#'   [openxlsx::read.xlsx()] using its defaults: the first row holds column
+#'   names, and completely empty rows and columns are dropped. Dropped columns
+#'   shift the positions of later columns, which matters for functions that
+#'   take column numbers, such as [map_delim()]. Any other extension is an
+#'   error.
+#' @family file input/output functions
 #' @examples
-#' \dontrun{
-#' # Importing data from an XLSX file
-#' xlsx_data <- importdata("data.xlsx", sheet = 2)
-#'
-#' # Importing data from a CSV file, converting strings to factors
-#' csv_data <- importdata("data.csv", stringsAsFactors = TRUE)
-#' }
-#'
+#' path <- tempfile(fileext = ".csv")
+#' write.csv(data.frame(participant = c("P1", "P2"), score = c(4, 5)),
+#'           path, row.names = FALSE)
+#' importdata(path)
 #' @importFrom openxlsx read.xlsx
 #' @importFrom utils read.csv tail
 #' @export
@@ -40,34 +41,29 @@ importdata = function(filename, sheet=1, replaceblanks=FALSE, stringsAsFactors=F
   return(dt)
 }
 
-#' Save Data to Files
+#' Save a Table as a CSV File
 #'
-#' This function saves data to files in CSV and RDA formats, with customizable naming options.
+#' Writes a data frame or matrix to a CSV file named `<prefix>_<name>.csv`.
+#' Handy for saving intermediate and final tables from an analysis with
+#' consistent file names.
 #'
-#' @param data The data to be saved, expected to be a data frame or matrix.
-#' @param name An optional name for the data, used in the file names if provided.
-#' If not specified, the name is derived from the variable name used when calling the function.
-#' @param prefix A prefix to prepend to the file names (defaults to "data").
+#' @param data The data frame or matrix (including a two-way table) to save.
+#' @param name The name used in the file name. If left empty, it is taken from
+#'   the expression passed as `data`: `savedata(results)` uses `"results"`, and
+#'   `savedata(study$results)` uses the part after the last `$`.
+#' @param prefix Text put before the name, separated by `_`. Defaults to
+#'   `"data"`. It may include a folder, as in `file.path("output", "table")`.
 #' @return The path of the CSV file written, invisibly.
-#' @details
-#' The function saves the input data to two files: one in CSV format and another in RDA format.
-#' The CSV file is suitable for interoperability with other software, while the RDA file preserves
-#' the data structure for use within R.
-#'
-#' If the `name` parameter is not provided, the function attempts to extract the name of the data variable
-#' from the calling environment. If the data type is not compatible with saving (not a data frame or matrix),
-#' an error is thrown.
-#'
+#' @details The file is written with [utils::write.csv()] into the working
+#'   directory (unless `prefix` includes a folder), replacing any file of the
+#'   same name. Row names are written as the first column, and `NA` is written
+#'   as an empty cell. Anything other than a data frame or matrix is an error.
+#'   Reports the file name with a message.
+#' @family file input/output functions
 #' @examples
-#' \dontrun{
-#' # Saving a data frame to files with custom name and prefix
-#' savedata(mtcars, name = "mydata", prefix = "results")
-#'
-#' # Saving a matrix to files with automatic name extraction
-#' my_matrix <- matrix(1:9, nrow = 3)
-#' savedata(my_matrix)
-#' }
-#'
+#' results <- data.frame(feature = c("A", "B"), votes = c(12, 7))
+#' path <- savedata(results, prefix = file.path(tempdir(), "table"))
+#' basename(path)  # "table_results.csv"
 #' @importFrom utils write.csv
 #' @export
 savedata = function(data, name="", prefix="data") {

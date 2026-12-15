@@ -2,7 +2,7 @@
 % Please edit documentation in R/palette-utils.R
 \name{get_palette}
 \alias{get_palette}
-\title{Retrieve Color Palettes Based on Family and Name}
+\title{Get a Ready-Made Colour Palette}
 \usage{
 get_palette(
   family = "RColorBrewer",
@@ -13,38 +13,58 @@ get_palette(
 )
 }
 \arguments{
-\item{family}{A string specifying the family of palettes to use
-("RColorBrewer", "viridis", or "wesanderson").}
+\item{family}{The palette collection: \code{"RColorBrewer"} (the default),
+\code{"viridis"} or \code{"wesanderson"}.}
 
-\item{name}{The name of the specific palette within the family to use. For
-"viridis", any name from \code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}}.}
+\item{name}{The palette's name within the collection, such as \code{"Dark2"},
+\code{"magma"} or \code{"Zissou1"}. For viridis, any name in
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}}.}
 
-\item{ncolours}{The number of colors to return in the palette (defaults to
-8).}
+\item{ncolours}{Integer. How many colours to return. Defaults to 8.}
 
-\item{type}{The type of palette to generate, either "discrete" or
-"continuous" (defaults to "discrete").}
+\item{type}{\code{"discrete"} (the default) or \code{"continuous"}. Only matters for
+wesanderson, where \code{"continuous"} interpolates between the palette's
+colours.}
 
-\item{reverse}{if TRUE reverses the palette colour order, FALSE by default}
+\item{reverse}{Logical. If \code{TRUE}, returns the colours in reverse order.
+Defaults to \code{FALSE}.}
 }
 \value{
-A plain character vector of \code{ncolours} colour values.
+A character vector of \code{ncolours} hex colour codes.
 }
 \description{
-This function provides an interface to generate color palettes from various
-sources including RColorBrewer, viridis, and wesanderson based on the
-specified criteria. use with scale_fill_manual() in ggplot2 workflows
+Returns colours from three well-designed palette collections: RColorBrewer,
+viridis (perceptually uniform and colour-blind friendly) and wesanderson.
+Use the result wherever ggplot2 takes a vector of colours, such as
+\code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}, or as the \code{palette} of \code{\link[=plot_dendrogram]{plot_dendrogram()}}.
+To browse the options, see \code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}}.
 }
 \details{
-The function allows for the selection of palettes from the mentioned
-families with robust error checking on input parameters. "viridis" family
-palettes are continuous ramps, so \code{type} has no effect on them. For the
-"wesanderson" family, if more colours are requested than the palette has,
-the palette is automatically treated as continuous. For "RColorBrewer",
-asking for fewer than 3 colours returns the first colours of the palette.
+Viridis palettes are continuous ramps, so any number of colours
+works and \code{type} makes no difference. RColorBrewer palettes have between
+8 and 12 colours: asking for fewer than 3 returns the first ones, and
+asking for more than the palette has returns its maximum with a warning.
+For wesanderson, asking for more colours than the palette has switches to
+\code{"continuous"} automatically. An unknown family or name is an error.
 }
 \examples{
-get_palette("RColorBrewer", "Set1", 5)  # Returns a discrete palette with 5 colors from the Set1 palette of RColorBrewer
-get_palette("viridis", "magma", 10)      # Returns a discrete palette with 10 colors from the magma palette of viridis
-get_palette("wesanderson", "Zissou1", 5) # Returns a discrete palette from the Zissou1 palette of wesanderson
+get_palette()                                # 8 colours from RColorBrewer "Dark2"
+get_palette("viridis", "magma", 5)
+get_palette("wesanderson", "Zissou1", 3, reverse = TRUE)
+
+library(ggplot2)
+votes <- data.frame(feature = c("Search", "Filters", "Export"), n = c(12, 9, 4))
+ggplot(votes, aes(feature, n, fill = feature)) +
+  geom_col() +
+  scale_fill_manual(values = get_palette("RColorBrewer", "Set2", 3))
 }
+\seealso{
+Other palette functions:
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}},
+\code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}},
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}},
+\code{\link[=plot_palette]{plot_palette()}},
+\code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}},
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}}
+}
+\concept{palette functions}

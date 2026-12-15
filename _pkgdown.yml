@@ -1,0 +1,54 @@
+template:
+  bootstrap: 5
+
+reference:
+- title: Survey data
+  desc: Spread multi-select and ranking answers into one column per option, then count them.
+  contents:
+  - map_delim
+  - map_colrange
+  - countvalues
+  - countvalues.vector
+  - countvalues.matrix
+- title: Card sorting
+  desc: Summarise card sorts, cluster the cards and compare groups of participants.
+  contents:
+  - compute_similarity_matrix
+  - plot_dendrogram
+  - tangle_and_save
+- title: Cleaning tables
+  contents:
+  - replace.blanks
+  - replace.values
+  - reverse.rows
+- title: Reading and saving files
+  contents:
+  - importdata
+  - savedata
+- title: Times and dates
+  contents:
+  - compose_time
+  - strip_timezone
+  - column.replace.str2time
+  - calc_speed
+- title: Colour palettes
+  desc: Choose and preview colours for charts.
+  contents:
+  - get_palette
+  - get_viridis_palette_names
+  - plot_all_nice_palettes
+  - plot_brewer_palettes
+  - plot_viridis_palettes
+  - plot_wesanderson_palettes
+  - plot_palette
+- title: Console helpers
+  contents:
+  - fcat
+  - fcatln
+  - userwait
+
+articles:
+- title: Guides
+  contents:
+  - card-sorting
+  - survey-data

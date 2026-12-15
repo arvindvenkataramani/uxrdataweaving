@@ -2,23 +2,25 @@
 % Please edit documentation in R/summarizer.r
 \name{countvalues.matrix}
 \alias{countvalues.matrix}
-\title{Count Instances of a Specified Value in a Matrix or Data Frame}
+\title{Count a Value in Each Column or Row}
 \usage{
 countvalues.matrix(dt, value, bycolumns = TRUE)
 }
 \arguments{
-\item{dt}{A matrix or data frame in which to count the occurrences of \code{value}.}
+\item{dt}{A data frame or matrix.}
 
-\item{value}{The value to count within \code{dt}; can be "blanks", "nonblanks", or any other value.}
+\item{value}{What to count: \code{"blanks"}, \code{"nonblanks"}, or any other value.}
 
-\item{bycolumns}{Logical; determines the dimension along which to count:
-if TRUE (default), counts are performed by columns; if FALSE, by rows.}
+\item{bycolumns}{Logical. Count per column (\code{TRUE}, the default) or per
+row (\code{FALSE}).}
 }
 \value{
 A numeric vector with one count per column (or row), named by the column (or row) names.
 }
 \description{
-Counts the instances of a specified value in each column (or row) of a matrix or data frame.
+The two-dimensional case of \code{\link[=countvalues]{countvalues()}}: counts how often a value, a
+blank or a non-blank occurs in each column (or each row) of a data frame or
+matrix. Each data frame column is checked with its own type.
 }
 \examples{
 mat <- matrix(c(1, NA, 2, NA, 3, 4), nrow = 2)
@@ -26,3 +28,11 @@ countvalues.matrix(mat, "blanks", TRUE)  # c(1, 1, 0): blanks by column
 countvalues.matrix(mat, "blanks", FALSE) # c(0, 2): blanks by row
 countvalues.matrix(mat, 2, TRUE)         # c(0, 1, 0): '2's by column
 }
+\seealso{
+Other survey data functions:
+\code{\link[=countvalues]{countvalues()}},
+\code{\link[=countvalues.vector]{countvalues.vector()}},
+\code{\link[=map_colrange]{map_colrange()}},
+\code{\link[=map_delim]{map_delim()}}
+}
+\concept{survey data functions}

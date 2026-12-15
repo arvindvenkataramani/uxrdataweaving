@@ -1,50 +1,76 @@
-#' Default File Name for Console Output
-#'
-#' Return the default file name where console output is saved.
+# the file fcat() and fcatln() append to, in the working directory
 fconfilename = function() {
   return("console.txt")
 }
 
 
-#' Wait for User Input
+#' Pause and Ask Whether to Continue
 #'
-#' Prompts the user to continue or not by asking "Continue? y/n: " and returns the user's response.
+#' Prints `Continue? y/n: ` and waits for the user to type an answer. Useful
+#' for stepping through a long analysis script one stage at a time, for
+#' example `if (userwait() == "n") stop("stopped by user")`.
 #'
-#' @return A character string of the user's response, either "y" or "n".
+#' @return The text the user typed, as a single string. It is not checked, so
+#'   it may be something other than `"y"` or `"n"`. In a non-interactive
+#'   session it returns `""` immediately.
+#' @family console helpers
 #' @export
+#' @examples
+#' \dontrun{
+#' if (userwait() == "n") stop("stopped by user")
+#' }
 userwait <- function() {
   answer <- readline("Continue? y/n: ")
   return(answer[1])
 }
 
-#' Append Data to File
+#' Append Output to a Log File
 #'
-#' Appends the specified objects to a file with a custom separator between them. By default, this function appends to the file named 'console.txt'.
+#' Writes its arguments to `console.txt` in the working directory, adding to
+#' the end of the file. Use it to keep a running log of results or debugging
+#' output that would otherwise scroll off the console.
 #'
-#' @param ... Objects to be written to the file.
-#' @param separator Character string to separate objects in the file; defaults to "" (no separator).
-#' @seealso \code{\link{cat}} for the underlying implementation.
+#' @param ... Objects to write, as for [cat()].
+#' @param separator String placed between the objects. Defaults to `""`, so
+#'   objects are written with nothing between them.
+#' @return `NULL`, invisibly. Called for its side effect of writing to the file.
+#' @family console helpers
+#' @seealso [cat()], which does the writing.
 #' @export
+#' @examples
+#' \dontrun{
+#' fcat("Participants analysed: ", 12)
+#' fcatln("Done.")
+#' }
 fcat <- function(..., separator="") {
   cat(..., file = fconfilename(), sep = separator, append = TRUE)
 }
 
 
-#' Append Data with Newline
+#' Append a Line to a Log File
 #'
-#' Appends the specified objects to a file and adds a newline after the objects. By default, this function appends to the file named 'console.txt'.
+#' Like [fcat()], but joins its arguments with spaces (as [paste()] does) and
+#' ends the line, so each call adds one line to `console.txt`.
 #'
-#' @param ... Objects to be written followed by a newline.
-#' @seealso \code{\link{fcat}} for appending without automatic newline.
+#' @param ... Objects to write on one line, joined with spaces.
+#' @return `NULL`, invisibly. Called for its side effect of writing to the file.
+#' @family console helpers
 #' @export
+#' @examples
+#' \dontrun{
+#' fcatln("Participants analysed:", 12)  # writes "Participants analysed: 12"
+#' }
 fcatln <- function(...) {
   fcat(paste(...), "\n")
 }
 
 
-#' Replace Values in Data Table
+#' Recode Values in a Table or Vector
 #'
-#' Replaces occurrences of `orig` with `new` in a vector, matrix or data frame.
+#' Replaces every occurrence of one or more values with a new value, across a
+#' whole data frame, matrix or vector. Useful for recoding survey answers, such
+#' as turning `"N/A"` and `"-"` into `NA`, or `99` ("prefer not to say") into
+#' `NA` before averaging.
 #'
 #' @param dt Vector, matrix or data frame in which to replace values.
 #' @param orig The original value(s) to be replaced. `NA` may be one of them.
@@ -56,6 +82,7 @@ fcatln <- function(...) {
 #' @examples
 #' replace.values(c(1, 21, NA), c(21, NA), 0)
 #' head(replace.values(mtcars, 21, 100))
+#' @family data cleaning functions
 #' @export
 replace.values <- function(dt, orig, new) {
   replace_in = function(x) {
@@ -75,11 +102,13 @@ replace.values <- function(dt, orig, new) {
 }
 
 
-#' Replace Blank Values in Data Table
+#' Fill In Blank Cells
 #'
 #' Replaces blank entries in a vector, matrix or data frame with a specified value,
 #' defaulting to an empty string (""). A blank is `NA`, an empty string, or a string
 #' of only whitespace, the same definition the `map_*` and `countvalues` functions use.
+#' Use it to give skipped questions one consistent marker, such as `""`,
+#' `"no answer"` or `0`.
 #'
 #' @param dt Vector, matrix or data frame to be processed.
 #' @param value The value to put in place of blank entries; defaults to an empty string.
@@ -91,6 +120,7 @@ replace.values <- function(dt, orig, new) {
 #' @examples
 #' replace.blanks(c("a", "", NA))
 #' replace.blanks(data.frame(n = c(1, NA), s = c("x", " ")), "-")
+#' @family data cleaning functions
 #' @export
 replace.blanks <- function(dt, value="") {
   fill = function(x) {
@@ -113,10 +143,11 @@ replace.blanks <- function(dt, value="") {
 
 
 
-#' Reverse Rows of Data Table
+#' Reverse the Row Order of a Table
 #'
 #' Reverses the order of rows in a data frame, matrix or two-way table, or the order
-#' of elements in a vector.
+#' of elements in a vector. Handy before a horizontal bar chart, which draws
+#' the first row at the bottom: reversing puts the first category at the top.
 #'
 #' @param dt Data frame, matrix, table or vector to reverse.
 #' @return An object of the same shape and class as `dt`, in reverse row order.
@@ -124,6 +155,7 @@ replace.blanks <- function(dt, value="") {
 #' @examples
 #' reverse.rows(head(iris, 3))
 #' reverse.rows(1:3)
+#' @family data cleaning functions
 #' @export
 reverse.rows <- function(dt) {
   if (is.null(dim(dt))) return(rev(dt))

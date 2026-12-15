@@ -2,13 +2,28 @@
 % Please edit documentation in R/r-utils.r
 \name{userwait}
 \alias{userwait}
-\title{Wait for User Input}
+\title{Pause and Ask Whether to Continue}
 \usage{
 userwait()
 }
 \value{
-A character string of the user's response, either "y" or "n".
+The text the user typed, as a single string. It is not checked, so
+it may be something other than \code{"y"} or \code{"n"}. In a non-interactive
+session it returns \code{""} immediately.
 }
 \description{
-Prompts the user to continue or not by asking "Continue? y/n: " and returns the user's response.
+Prints \verb{Continue? y/n: } and waits for the user to type an answer. Useful
+for stepping through a long analysis script one stage at a time, for
+example \code{if (userwait() == "n") stop("stopped by user")}.
 }
+\examples{
+\dontrun{
+if (userwait() == "n") stop("stopped by user")
+}
+}
+\seealso{
+Other console helpers:
+\code{\link[=fcat]{fcat()}},
+\code{\link[=fcatln]{fcatln()}}
+}
+\concept{console helpers}

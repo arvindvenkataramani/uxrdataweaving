@@ -1,22 +1,22 @@
 Package: uxrdataweaving
 Type: Package
-Title: Data manipulation and visualization tools useful for UX researchers
+Title: Data Tools for UX Research
 Version: 0.1.0
 Author: Arvind Venkataramani
 Maintainer: Arvind Venkataramani <arvind@sensemaya.org>
-Description: This package contains a few utility functions, and some data processing and visualization functions. 
-    There are methods and functions for...
-    1. Loading and managing tables
-    2. Computing similarity matrices from card sort data
-    3. Convenience functions for some commonly performed R tasks
-    4. Functions to summarize or expand data in cells
-    5. Convenience functions for manipulating time data
-    6. Convenience functions to get palettes from common palette packages
-    7. Visualization functions; currently only dendrograms and similarity matrix.
+Description: Helpers for the data-wrangling steps that come up again and again in
+    UX research: spreading multi-select and ranking survey answers into one
+    column per option, counting answers and blanks, computing card sort
+    similarity matrices and plotting them as dendrograms and tanglegrams,
+    cleaning blank cells, parsing exported timestamps, and choosing colour
+    palettes for charts.
+URL: https://github.com/arvindvenkataramani/uxrdataweaving
+BugReports: https://github.com/arvindvenkataramani/uxrdataweaving/issues
 License: GPL (>= 3)
 Encoding: UTF-8
 Imports:
     dendextend,
+    colorspace,
     ggplot2,
     grDevices,
     magrittr,
@@ -28,7 +28,10 @@ Imports:
     viridis,
     wesanderson
 Suggests:
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
 Roxygen: list(markdown = TRUE)

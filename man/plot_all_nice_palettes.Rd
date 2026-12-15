@@ -2,13 +2,33 @@
 % Please edit documentation in R/palette-utils.R
 \name{plot_all_nice_palettes}
 \alias{plot_all_nice_palettes}
-\title{plots all nice palettes for you to see}
+\title{Show Every Available Palette at Once}
 \usage{
 plot_all_nice_palettes()
 }
 \value{
-The combined patchwork plot, invisibly. It is also printed.
+The combined plot (a patchwork object), invisibly. It is also
+printed. Save it with \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}; it reads best at a large size,
+such as 3840 x 2160 pixels.
 }
 \description{
-Plots RcolorBrewer, viridis, and wesanderson palettes so you can make good colour choices in your graphs. see
+Draws the RColorBrewer, viridis and wesanderson palettes side by side, so
+you can pick colours for a chart. Each panel's subtitle shows how to use
+that collection in ggplot2.
 }
+\examples{
+plot_all_nice_palettes()
+}
+\seealso{
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}}, \code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}} and
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}} for one collection at a time.
+
+Other palette functions:
+\code{\link[=get_palette]{get_palette()}},
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}},
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}},
+\code{\link[=plot_palette]{plot_palette()}},
+\code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}},
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}}
+}
+\concept{palette functions}

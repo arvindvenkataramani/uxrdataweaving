@@ -1,0 +1,157 @@
+---
+title: "Multi-select and ranking survey questions"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Multi-select and ranking survey questions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+```
+
+Survey tools rarely export "check all that apply" and "rank these" questions
+in a shape that is easy to analyse. This vignette shows how to spread them
+into **one column per option**, count the results, and chart them.
+
+```{r setup}
+library(uxrdataweaving)
+```
+
+## The example survey
+
+Five participants answered two questions about five features of a product:
+
+1. *Which of these features do you use?* (check all that apply), exported as
+   one cell listing the chosen option codes.
+2. *Rank your top three features*, exported as three columns holding the
+   code chosen first, second and third.
+
+```{r}
+features <- c("Search", "Filters", "Export", "Sharing", "Dashboards")
+
+survey <- data.frame(
+  participant = paste0("P", 1:5),
+  uses        = c("1,2,5", "1,3", "", "2,1,4,5", "1"),
+  rank1       = c(5, 1, NA, 2, 1),
+  rank2       = c(1, 3, NA, 1, NA),
+  rank3       = c(2, NA, NA, 4, NA)
+)
+survey
+```
+
+Participant 3 skipped both questions, and participants 2 and 5 ranked fewer
+than three features. In practice you'd read a file like this with
+`importdata("survey.csv")` (CSV or Excel).
+
+## Multi-select: one cell to one column per option
+
+`map_delim()` writes into target columns you provide, so first add one empty
+column per option. Name them after the options so the results are readable.
+
+```{r}
+uses <- survey[, c("participant", "uses")]
+uses[features] <- NA
+
+uses <- map_delim(uses, sourcecol = 2, targetcolstart = 3,
+                  targetrange = length(features), value = 1)
+uses
+```
+
+Each code in a cell marked the matching column: code 1 marks the first
+target column (`Search`), code 2 the second, and so on. Empty cells are
+skipped and counted in the summary line. If your options are numbered from 0,
+add `targetmin = 0`; if codes are separated by semicolons, add `sep = ";"`.
+
+Codes outside the range of options stop the function with an error that
+names the row, so a mistyped code can't silently mark the wrong column.
+
+## Count the answers
+
+`countvalues()` counts per column. Counting `"nonblanks"` in the option
+columns gives the number of participants using each feature:
+
+```{r}
+users_per_feature <- countvalues(uses[features], "nonblanks")
+users_per_feature
+```
+
+Counting by row instead tells you how many features each participant uses:
+
+```{r}
+countvalues(uses[features], "nonblanks", bycolumns = FALSE)
+```
+
+A *blank* is `NA`, an empty string or whitespace everywhere in the package, so
+counting `"blanks"` in the original column finds the participants who skipped
+the question:
+
+```{r}
+countvalues(survey$uses, "blanks")
+```
+
+## Ranking: several columns to one column per option
+
+`map_colrange()` does the same for answers spread over several columns. With
+`value = "rank"`, each option's column receives the position it was chosen
+in: 1 for the first choice column, 2 for the second, and so on.
+
+```{r}
+ranks <- survey[, c("participant", "rank1", "rank2", "rank3")]
+ranks[features] <- NA
+
+ranks <- map_colrange(ranks, sourcecolstart = 2, sourcerange = 3,
+                      targetcolstart = 5, targetrange = length(features),
+                      value = "rank")
+ranks[c("participant", features)]
+```
+
+Now each feature's rankings sit in one column, ready to summarise. For
+example, how often each feature was ranked first:
+
+```{r}
+countvalues(ranks[features], 1)
+```
+
+and its average rank among the participants who ranked it:
+
+```{r}
+round(colMeans(ranks[features], na.rm = TRUE), 2)
+```
+
+The same reshaping works with `map_delim()` when a ranking is exported as an
+ordered list in one cell (such as `"5,1,2"`): use `value = "rank"` and the
+first code listed gets rank 1.
+
+## Clean up blanks for reporting
+
+`replace.blanks()` gives every blank cell one consistent value, without
+changing the table's shape or the types of columns that have no blanks:
+
+```{r}
+replace.blanks(ranks[c("participant", features)], "-")
+```
+
+## Chart the result
+
+`get_palette()` returns colours from RColorBrewer, viridis or wesanderson,
+ready for ggplot2. `reverse.rows()` puts the first feature at the top of a
+horizontal bar chart.
+
+```{r}
+library(ggplot2)
+
+usage <- data.frame(feature = factor(features, levels = features),
+                    users   = users_per_feature)
+usage <- reverse.rows(usage)
+usage$feature <- factor(usage$feature, levels = usage$feature)
+
+ggplot(usage, aes(x = users, y = feature, fill = feature)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = get_palette("RColorBrewer", "Set2", length(features))) +
+  labs(x = "Participants using the feature", y = NULL,
+       title = "Feature usage (5 participants)")
+```
+
+To browse the available palettes, run `plot_all_nice_palettes()`.

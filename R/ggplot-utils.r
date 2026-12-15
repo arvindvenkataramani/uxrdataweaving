@@ -1,39 +1,42 @@
-#' convenience function to plot a dendrogram given an hclust object
+#' Plot a Dendrogram of Clustered Cards or Items
 #'
-#' This function takes a dendrogram object and returns a ggplot object that can
-#' be piped with further operators. calling the function directly or invoking
-#' the object will generate the plot. You can customize the dendrogram's
-#' orientation, the number of clusters, color palette, text size, line width,
-#' and label hanging.
+#' Draws a hierarchical clustering, such as cards clustered by how often
+#' participants grouped them, as a ggplot dendrogram. Optionally colours the
+#' branches and labels by cluster, so the groups that emerge from a card sort
+#' are easy to see and name.
 #'
-#' For a more complex version, try \code{\link[factoextra]{fviz_dend}}
+#' For more layout options, try `factoextra::fviz_dend()` from the factoextra package.
 #'
-#' @param dendrogram An object of class `hclust` or `dendrogram` to be plotted.
-#' @param orientation A string specifying the orientation of the dendrogram
-#'   plot. Either "horizontal" or "vertical". The default is "horizontal".
-#' @param nclusters An integer indicating the number of clusters to highlight.
-#'   Default is 1.
-#' @param palette A color palette to use for branches and labels when
-#'   `nclusters` is greater than 1. Default is `nclusters` colours from the
-#'   RColorBrewer "Dark2" palette, interpolated if more than 8 are needed.
-#' @param text_size A numeric value specifying the text size for dendrogram
-#'   labels. Default is 10.
-#' @param line_width A numeric value specifying the width of the dendrogram
-#'   branches. Default is 1.
-#' @param hang_labels A logical indicating whether to hang the labels at the
-#'   leaves. Default is FALSE.
-#' @param hang_height A numeric specifying how much to hang the labels by.
-#'   Effective only if `hang_labels` is TRUE. Default is 0.2.
-#' @param data_name a string describing the data set, useful if you have
-#'   multiple populations or card sorts to compare. This is used to construct
-#'   the dendrogram chart title
+#' @param dendrogram The clustering to plot: an `hclust` object (from
+#'   [stats::hclust()]) or a `dendrogram`.
+#' @param orientation `"horizontal"` (the default; labels on the right, easiest
+#'   to read for long card names) or `"vertical"`.
+#' @param nclusters Integer. How many clusters to colour. Defaults to 1, which
+#'   colours nothing.
+#' @param palette Character vector of colours, one per cluster. Defaults to
+#'   `nclusters` colours from the RColorBrewer "Dark2" palette, interpolated if
+#'   more than 8 are needed. See [get_palette()].
+#' @param text_size Number. Label text size. Defaults to 10.
+#' @param line_width Number. Branch line width. Defaults to 1.
+#' @param hang_labels Logical. If `TRUE`, labels hang below their branch
+#'   instead of all lining up at the baseline. Defaults to `FALSE`.
+#' @param hang_height Number. How far labels hang when `hang_labels` is
+#'   `TRUE`. Defaults to 0.2.
+#' @param data_name String describing the data, used in the title
+#'   "Dendrogram of `data_name`". Useful when comparing several card sorts or
+#'   participant groups. Defaults to `"card sort data"`.
 #'
-#' @return A `ggplot` object representing the dendrogram plot.
-#'
+#' @return A ggplot object. Print it to draw the plot, or add ggplot2 layers
+#'   and themes to it first. The subtitle states the number of clusters when
+#'   `nclusters` is more than 1.
+#' @family card sorting functions
 #' @examples
-#' hc <- hclust(dist(USArrests[1:10, ]))
-#' plot_dendrogram(hc, orientation = "horizontal", nclusters = 3,
-#'                 palette = RColorBrewer::brewer.pal(3, "Set1"), text_size = 12, line_width = 2,
+#' clusters <- hclust(dist(USArrests[1:10, ]))
+#' plot_dendrogram(clusters, nclusters = 3, data_name = "ten US states")
+#'
+#' # Vertical, with hanging labels and a custom palette
+#' plot_dendrogram(clusters, orientation = "vertical", nclusters = 3,
+#'                 palette = get_palette("viridis", "viridis", 3),
 #'                 hang_labels = TRUE, hang_height = 0.3)
 #'
 #' @import magrittr

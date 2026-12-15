@@ -2,26 +2,36 @@
 % Please edit documentation in R/time-utils.r
 \name{strip_timezone}
 \alias{strip_timezone}
-\title{Strip Timezone Information from a Time String}
+\title{Remove the Time Zone from the End of a Time String}
 \usage{
 strip_timezone(timestring)
 }
 \arguments{
-\item{timestring}{A string (or character vector) representing the time, with or without timezone information.}
+\item{timestring}{Character vector of times, with or without a time zone.}
 }
 \value{
-A string representing the time without timezone information.
+A character vector of the same length, trimmed, with any trailing
+offset or \code{Z} removed. Strings without a time zone come back otherwise
+unchanged.
 }
 \description{
-This function removes the timezone information from the end of a time string.
+Exports often append a UTC offset (\code{-0500}, \code{+05:30}) or \code{Z} to timestamps.
+\code{strip_timezone()} removes it so the remaining date and time can be parsed
+with a single format.
 }
 \details{
-The function first trims any leading or trailing whitespace from the \code{timestring}. Then it removes a trailing
-UTC offset such as "-0500" or "+05:30", or a trailing "Z". Strings without a timezone are returned trimmed but
-otherwise unchanged. The offset is discarded, not applied: the result is the local wall-clock time. This is
-particularly useful for preparing time data for systems or formats that do not support timezone specifications.
+The offset is discarded, not applied: the result is the local
+clock time where the event was recorded. Times from different time zones
+are therefore not directly comparable afterwards.
 }
 \examples{
-strip_timezone("2023-04-14 11:00:00 -0500")
-# Returns "2023-04-14 11:00:00"
+strip_timezone(c("2023-04-14 11:00:00 -0500", "2023-04-14T11:00:00Z",
+                 "2023-04-14 11:00:00"))
 }
+\seealso{
+Other time functions:
+\code{\link[=calc_speed]{calc_speed()}},
+\code{\link[=column.replace.str2time]{column.replace.str2time()}},
+\code{\link[=compose_time]{compose_time()}}
+}
+\concept{time functions}

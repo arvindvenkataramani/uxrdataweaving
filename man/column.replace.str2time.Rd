@@ -2,31 +2,41 @@
 % Please edit documentation in R/time-utils.r
 \name{column.replace.str2time}
 \alias{column.replace.str2time}
-\title{Convert String Column to POSIXct Time Objects}
+\title{Convert a Column of Time Strings into Timestamps}
 \usage{
 column.replace.str2time(dt, timecolumn, formatstring)
 }
 \arguments{
-\item{dt}{A data frame containing the time string column.}
+\item{dt}{A data frame.}
 
-\item{timecolumn}{The name or index of the column in \code{dt} that contains the time strings.}
+\item{timecolumn}{Name or index of the column holding the time strings.}
 
-\item{formatstring}{A string that specifies the format of the time strings in \code{timecolumn} (timezone excluded).}
+\item{formatstring}{The format of the times without their time zone, in
+\code{\link[=strptime]{strptime()}} notation, such as \code{"\%Y-\%m-\%d \%H:\%M:\%S"}.}
 }
 \value{
-A data frame with the time column converted to POSIXct time objects.
+\code{dt}, with \code{timecolumn} replaced by a POSIXct column in the
+session's time zone. Values that don't match the format become \code{NA}.
 }
 \description{
-This function converts a column of time strings in a data frame to POSIXct time objects, using a specified time format.
-It handles strings that include timezone information by stripping it before conversion.
+Replaces a text column of times (optionally ending in a time zone) with
+POSIXct timestamps, so the data frame can be sorted by time or used to
+calculate durations.
 }
 \details{
-The function first trims any whitespace from the \code{formatstring}. It iterates over each entry in the specified \code{timecolumn},
-strips any timezone information using \code{strip_timezone}, and then converts the cleaned time string to a POSIXct object based
-on the provided \code{formatstring}. This ensures accurate time representation suitable for further time-based processing in R.
+Each value has its time zone removed with \code{\link[=strip_timezone]{strip_timezone()}}
+before parsing, so the offset is discarded rather than applied.
 }
 \examples{
-dt <- data.frame(time = c("2023-04-14 11:00:00 -0500", "2023-04-15 12:00:00 -0500"))
-updated_dt = column.replace.str2time(dt, "time", "\%Y-\%m-\%d \%H:\%M:\%S")
-# `updated_dt` will now have `time` column with POSIXct dates "2023-04-14 11:00:00", "2023-04-15 12:00:00"
+sessions <- data.frame(id = 1:2,
+                       start = c("2023-04-14 11:00:00 -0500", "2023-04-15 12:30:00"))
+sessions <- column.replace.str2time(sessions, "start", "\%Y-\%m-\%d \%H:\%M:\%S")
+sessions$start
 }
+\seealso{
+Other time functions:
+\code{\link[=calc_speed]{calc_speed()}},
+\code{\link[=compose_time]{compose_time()}},
+\code{\link[=strip_timezone]{strip_timezone()}}
+}
+\concept{time functions}

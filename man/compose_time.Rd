@@ -2,30 +2,43 @@
 % Please edit documentation in R/time-utils.r
 \name{compose_time}
 \alias{compose_time}
-\title{Compose POSIXct DateTime from Date and Time Strings}
+\title{Combine Separate Date and Time Columns into One Timestamp}
 \usage{
 compose_time(datestring, dateformat, timestring, timeformat)
 }
 \arguments{
-\item{datestring}{A string representing the date.}
+\item{datestring}{Character vector of dates, such as \code{"2023-04-14"}.}
 
-\item{dateformat}{A string that specifies the format of the \code{datestring}.}
+\item{dateformat}{The format of the dates, in \code{\link[=strptime]{strptime()}} notation, such
+as \code{"\%Y-\%m-\%d"} or \code{"\%d/\%m/\%Y"}.}
 
-\item{timestring}{A string representing the time.}
+\item{timestring}{Character vector of times, such as \code{"11:00:00"}.}
 
-\item{timeformat}{A string that specifies the format of the \code{timestring}.}
+\item{timeformat}{The format of the times, such as \code{"\%H:\%M:\%S"} or
+\code{"\%I:\%M \%p"}.}
 }
 \value{
-A POSIXct datetime object representing the combined date and time.
+A POSIXct vector of timestamps, in the session's time zone. Values
+that don't match the formats become \code{NA}.
 }
 \description{
-This function creates a POSIXct datetime object from separate date and time strings according to specified formats.
+Many logging and diary-study tools record the date and the time in separate
+fields. \code{compose_time()} joins them into a single timestamp that can be
+sorted, compared and subtracted.
 }
 \details{
-The function trims any leading or trailing whitespace from the input strings and formats before combining them.
-This ensures that the datetime creation process is robust to formatting inconsistencies in the input data.
+Leading and trailing spaces are trimmed from the strings and the
+formats first. Vectors of dates and times are combined element by element.
 }
 \examples{
 compose_time("2023-04-14", "\%Y-\%m-\%d", "11:00:00", "\%H:\%M:\%S")
-# Returns a POSIXct datetime for April 14th, 2023 at 11:00:00
+compose_time(c("14/04/2023", "15/04/2023"), "\%d/\%m/\%Y",
+             c("9:30 AM", "2:15 PM"), "\%I:\%M \%p")
 }
+\seealso{
+Other time functions:
+\code{\link[=calc_speed]{calc_speed()}},
+\code{\link[=column.replace.str2time]{column.replace.str2time()}},
+\code{\link[=strip_timezone]{strip_timezone()}}
+}
+\concept{time functions}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/dataio.r
 \name{importdata}
 \alias{importdata}
-\title{Import Data from File}
+\title{Read a CSV or Excel File into a Data Frame}
 \usage{
 importdata(
   filename,
@@ -12,34 +12,41 @@ importdata(
 )
 }
 \arguments{
-\item{filename}{The path to the file to be imported.}
+\item{filename}{Path to the file.}
 
-\item{sheet}{The sheet number (for XLSX files) or name (for CSV files) to read from (defaults to 1).}
+\item{sheet}{For \code{.xlsx} files, the sheet to read, by number or name.
+Defaults to the first sheet. Ignored for CSV files.}
 
-\item{replaceblanks}{Logical; determines whether blank values should be replaced with NA (defaults to FALSE).}
+\item{replaceblanks}{Currently ignored. To fill in blank cells after
+importing, use \code{\link[=replace.blanks]{replace.blanks()}}.}
 
-\item{stringsAsFactors}{Logical; determines whether character vectors should be converted to factors (defaults to FALSE).}
+\item{stringsAsFactors}{Logical. For CSV files, whether text columns become
+factors. Defaults to \code{FALSE}. Ignored for \code{.xlsx} files.}
 }
 \value{
-A data frame containing the imported data.
+A data frame with one row per data row of the file.
 }
 \description{
-This function reads data from a file into R, supporting various file formats such as XLSX and CSV.
+One call for the two formats survey and research tools usually export. The
+file type is chosen from the extension (\code{.csv} or \code{.xlsx}, in any case).
 }
 \details{
-The function automatically detects the file type based on the extension and uses the appropriate read function.
-Supported file types include XLSX and CSV. If the file type is not recognized, an error is thrown.
-
-For XLSX files, the \code{openxlsx::read.xlsx} function from the 'openxlsx' package is used to read the data.
-For CSV files, the standard \code{read.csv} function is utilized.
+CSV files are read with \code{\link[utils:read.csv]{utils::read.csv()}}, so empty text cells
+arrive as \code{""} and empty numeric cells as \code{NA}. Excel files are read with
+\code{\link[openxlsx:read.xlsx]{openxlsx::read.xlsx()}} using its defaults: the first row holds column
+names, and completely empty rows and columns are dropped. Dropped columns
+shift the positions of later columns, which matters for functions that
+take column numbers, such as \code{\link[=map_delim]{map_delim()}}. Any other extension is an
+error.
 }
 \examples{
-\dontrun{
-# Importing data from an XLSX file
-xlsx_data <- importdata("data.xlsx", sheet = 2)
-
-# Importing data from a CSV file, converting strings to factors
-csv_data <- importdata("data.csv", stringsAsFactors = TRUE)
+path <- tempfile(fileext = ".csv")
+write.csv(data.frame(participant = c("P1", "P2"), score = c(4, 5)),
+          path, row.names = FALSE)
+importdata(path)
 }
-
+\seealso{
+Other file input/output functions:
+\code{\link[=savedata]{savedata()}}
 }
+\concept{file input/output functions}

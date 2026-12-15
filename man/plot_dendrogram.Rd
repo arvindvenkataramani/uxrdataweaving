@@ -2,7 +2,7 @@
 % Please edit documentation in R/ggplot-utils.r
 \name{plot_dendrogram}
 \alias{plot_dendrogram}
-\title{convenience function to plot a dendrogram given an hclust object}
+\title{Plot a Dendrogram of Clustered Cards or Items}
 \usage{
 plot_dendrogram(
   dendrogram,
@@ -17,51 +17,60 @@ plot_dendrogram(
 )
 }
 \arguments{
-\item{dendrogram}{An object of class \code{hclust} or \code{dendrogram} to be plotted.}
+\item{dendrogram}{The clustering to plot: an \code{hclust} object (from
+\code{\link[stats:hclust]{stats::hclust()}}) or a \code{dendrogram}.}
 
-\item{orientation}{A string specifying the orientation of the dendrogram
-plot. Either "horizontal" or "vertical". The default is "horizontal".}
+\item{orientation}{\code{"horizontal"} (the default; labels on the right, easiest
+to read for long card names) or \code{"vertical"}.}
 
-\item{nclusters}{An integer indicating the number of clusters to highlight.
-Default is 1.}
+\item{nclusters}{Integer. How many clusters to colour. Defaults to 1, which
+colours nothing.}
 
-\item{palette}{A color palette to use for branches and labels when
-\code{nclusters} is greater than 1. Default is \code{nclusters} colours from the
-RColorBrewer "Dark2" palette, interpolated if more than 8 are needed.}
+\item{palette}{Character vector of colours, one per cluster. Defaults to
+\code{nclusters} colours from the RColorBrewer "Dark2" palette, interpolated if
+more than 8 are needed. See \code{\link[=get_palette]{get_palette()}}.}
 
-\item{text_size}{A numeric value specifying the text size for dendrogram
-labels. Default is 10.}
+\item{text_size}{Number. Label text size. Defaults to 10.}
 
-\item{line_width}{A numeric value specifying the width of the dendrogram
-branches. Default is 1.}
+\item{line_width}{Number. Branch line width. Defaults to 1.}
 
-\item{hang_labels}{A logical indicating whether to hang the labels at the
-leaves. Default is FALSE.}
+\item{hang_labels}{Logical. If \code{TRUE}, labels hang below their branch
+instead of all lining up at the baseline. Defaults to \code{FALSE}.}
 
-\item{hang_height}{A numeric specifying how much to hang the labels by.
-Effective only if \code{hang_labels} is TRUE. Default is 0.2.}
+\item{hang_height}{Number. How far labels hang when \code{hang_labels} is
+\code{TRUE}. Defaults to 0.2.}
 
-\item{data_name}{a string describing the data set, useful if you have
-multiple populations or card sorts to compare. This is used to construct
-the dendrogram chart title}
+\item{data_name}{String describing the data, used in the title
+"Dendrogram of \code{data_name}". Useful when comparing several card sorts or
+participant groups. Defaults to \code{"card sort data"}.}
 }
 \value{
-A \code{ggplot} object representing the dendrogram plot.
+A ggplot object. Print it to draw the plot, or add ggplot2 layers
+and themes to it first. The subtitle states the number of clusters when
+\code{nclusters} is more than 1.
 }
 \description{
-This function takes a dendrogram object and returns a ggplot object that can
-be piped with further operators. calling the function directly or invoking
-the object will generate the plot. You can customize the dendrogram's
-orientation, the number of clusters, color palette, text size, line width,
-and label hanging.
+Draws a hierarchical clustering, such as cards clustered by how often
+participants grouped them, as a ggplot dendrogram. Optionally colours the
+branches and labels by cluster, so the groups that emerge from a card sort
+are easy to see and name.
 }
 \details{
-For a more complex version, try \code{\link[factoextra]{fviz_dend}}
+For more layout options, try \code{factoextra::fviz_dend()} from the factoextra package.
 }
 \examples{
-hc <- hclust(dist(USArrests[1:10, ]))
-plot_dendrogram(hc, orientation = "horizontal", nclusters = 3,
-                palette = RColorBrewer::brewer.pal(3, "Set1"), text_size = 12, line_width = 2,
+clusters <- hclust(dist(USArrests[1:10, ]))
+plot_dendrogram(clusters, nclusters = 3, data_name = "ten US states")
+
+# Vertical, with hanging labels and a custom palette
+plot_dendrogram(clusters, orientation = "vertical", nclusters = 3,
+                palette = get_palette("viridis", "viridis", 3),
                 hang_labels = TRUE, hang_height = 0.3)
 
 }
+\seealso{
+Other card sorting functions:
+\code{\link[=compute_similarity_matrix]{compute_similarity_matrix()}},
+\code{\link[=tangle_and_save]{tangle_and_save()}}
+}
+\concept{card sorting functions}

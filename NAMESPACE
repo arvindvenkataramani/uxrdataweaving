@@ -33,6 +33,7 @@ importFrom(RColorBrewer,
   brewer.pal,
   brewer.pal.info
 )
+importFrom(colorspace,rainbow_hcl)
 importFrom(dendextend,
   as.ggdend,
   set,

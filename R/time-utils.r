@@ -1,19 +1,25 @@
 
-#' Compose POSIXct DateTime from Date and Time Strings
+#' Combine Separate Date and Time Columns into One Timestamp
 #'
-#' This function creates a POSIXct datetime object from separate date and time strings according to specified formats.
+#' Many logging and diary-study tools record the date and the time in separate
+#' fields. `compose_time()` joins them into a single timestamp that can be
+#' sorted, compared and subtracted.
 #'
-#' @param datestring A string representing the date.
-#' @param dateformat A string that specifies the format of the `datestring`.
-#' @param timestring A string representing the time.
-#' @param timeformat A string that specifies the format of the `timestring`.
-#' @return A POSIXct datetime object representing the combined date and time.
-#' @details
-#' The function trims any leading or trailing whitespace from the input strings and formats before combining them.
-#' This ensures that the datetime creation process is robust to formatting inconsistencies in the input data.
+#' @param datestring Character vector of dates, such as `"2023-04-14"`.
+#' @param dateformat The format of the dates, in [strptime()] notation, such
+#'   as `"%Y-%m-%d"` or `"%d/%m/%Y"`.
+#' @param timestring Character vector of times, such as `"11:00:00"`.
+#' @param timeformat The format of the times, such as `"%H:%M:%S"` or
+#'   `"%I:%M %p"`.
+#' @return A POSIXct vector of timestamps, in the session's time zone. Values
+#'   that don't match the formats become `NA`.
+#' @details Leading and trailing spaces are trimmed from the strings and the
+#'   formats first. Vectors of dates and times are combined element by element.
+#' @family time functions
 #' @examples
 #' compose_time("2023-04-14", "%Y-%m-%d", "11:00:00", "%H:%M:%S")
-#' # Returns a POSIXct datetime for April 14th, 2023 at 11:00:00
+#' compose_time(c("14/04/2023", "15/04/2023"), "%d/%m/%Y",
+#'              c("9:30 AM", "2:15 PM"), "%I:%M %p")
 #' @export
 compose_time = function (datestring, dateformat, timestring, timeformat) {
   datestring = trimws(datestring)
@@ -26,22 +32,24 @@ compose_time = function (datestring, dateformat, timestring, timeformat) {
 }
 
 
-#' Strip Timezone Information from a Time String
+#' Remove the Time Zone from the End of a Time String
 #'
-#' This function removes the timezone information from the end of a time string.
+#' Exports often append a UTC offset (`-0500`, `+05:30`) or `Z` to timestamps.
+#' `strip_timezone()` removes it so the remaining date and time can be parsed
+#' with a single format.
 #'
-#' @param timestring A string (or character vector) representing the time, with or without timezone information.
-#' @return A string representing the time without timezone information.
-#' @details
-#' The function first trims any leading or trailing whitespace from the `timestring`. Then it removes a trailing
-#' UTC offset such as "-0500" or "+05:30", or a trailing "Z". Strings without a timezone are returned trimmed but
-#' otherwise unchanged. The offset is discarded, not applied: the result is the local wall-clock time. This is
-#' particularly useful for preparing time data for systems or formats that do not support timezone specifications.
+#' @param timestring Character vector of times, with or without a time zone.
+#' @return A character vector of the same length, trimmed, with any trailing
+#'   offset or `Z` removed. Strings without a time zone come back otherwise
+#'   unchanged.
+#' @details The offset is discarded, not applied: the result is the local
+#'   clock time where the event was recorded. Times from different time zones
+#'   are therefore not directly comparable afterwards.
+#' @family time functions
 #' @examples
-#' strip_timezone("2023-04-14 11:00:00 -0500")
-#' # Returns "2023-04-14 11:00:00"
+#' strip_timezone(c("2023-04-14 11:00:00 -0500", "2023-04-14T11:00:00Z",
+#'                  "2023-04-14 11:00:00"))
 #' @export
-
 strip_timezone = function (timestring) {
   timestring = trimws(timestring)
   timestring = sub("\\s*(Z|[+-][0-9]{2}:?[0-9]{2})$", "", timestring)
@@ -50,25 +58,27 @@ strip_timezone = function (timestring) {
 }
 
 
-#' Convert String Column to POSIXct Time Objects
+#' Convert a Column of Time Strings into Timestamps
 #'
-#' This function converts a column of time strings in a data frame to POSIXct time objects, using a specified time format.
-#' It handles strings that include timezone information by stripping it before conversion.
+#' Replaces a text column of times (optionally ending in a time zone) with
+#' POSIXct timestamps, so the data frame can be sorted by time or used to
+#' calculate durations.
 #'
-#' @param dt A data frame containing the time string column.
-#' @param timecolumn The name or index of the column in `dt` that contains the time strings.
-#' @param formatstring A string that specifies the format of the time strings in `timecolumn` (timezone excluded).
-#' @return A data frame with the time column converted to POSIXct time objects.
-#' @details
-#' The function first trims any whitespace from the `formatstring`. It iterates over each entry in the specified `timecolumn`,
-#' strips any timezone information using `strip_timezone`, and then converts the cleaned time string to a POSIXct object based
-#' on the provided `formatstring`. This ensures accurate time representation suitable for further time-based processing in R.
+#' @param dt A data frame.
+#' @param timecolumn Name or index of the column holding the time strings.
+#' @param formatstring The format of the times without their time zone, in
+#'   [strptime()] notation, such as `"%Y-%m-%d %H:%M:%S"`.
+#' @return `dt`, with `timecolumn` replaced by a POSIXct column in the
+#'   session's time zone. Values that don't match the format become `NA`.
+#' @details Each value has its time zone removed with [strip_timezone()]
+#'   before parsing, so the offset is discarded rather than applied.
+#' @family time functions
 #' @examples
-#' dt <- data.frame(time = c("2023-04-14 11:00:00 -0500", "2023-04-15 12:00:00 -0500"))
-#' updated_dt = column.replace.str2time(dt, "time", "%Y-%m-%d %H:%M:%S")
-#' # `updated_dt` will now have `time` column with POSIXct dates "2023-04-14 11:00:00", "2023-04-15 12:00:00"
+#' sessions <- data.frame(id = 1:2,
+#'                        start = c("2023-04-14 11:00:00 -0500", "2023-04-15 12:30:00"))
+#' sessions <- column.replace.str2time(sessions, "start", "%Y-%m-%d %H:%M:%S")
+#' sessions$start
 #' @export
-
 column.replace.str2time = function (dt, timecolumn, formatstring) {
   formatstring = trimws(formatstring)
 
@@ -78,28 +88,32 @@ column.replace.str2time = function (dt, timecolumn, formatstring) {
 
 
 
-#' Calculate Speed from Time and Distance Values in a Data Frame
+#' Calculate Speed Between Consecutive Rows
 #'
-#' This function calculates the speed for each row in a data frame based on time and distance values.
-#' It appends the calculated speed to a specified column.
+#' For time-stamped location or progress logs (for example a GPS trace from a
+#' driving or field study), calculates the speed between each row and the one
+#' before it: distance travelled divided by time elapsed, in distance units
+#' per hour.
 #'
-#' @param speed_data A data frame containing at least the time and distance columns.
-#' @param speed_column The name or index of the column in `speed_data` where the calculated speeds should be stored.
-#' @param time_column The name or index of the column containing time values.
-#' @param distance_column The name or index of the column containing distance values.
-#' @return A data frame with the `speed_column` updated to contain calculated speeds based on the provided time and distance data.
-#' @details
-#' The function iterates through each row, calculates the difference in distance (`dx`) and the difference in time (`dt`) from the previous row,
-#' then computes the speed using the formula `speed = dx / (dt / 3600)` (time in seconds converted to hours).
-#' The first row's speed is not calculated as there's no previous row to compare with.
+#' @param speed_data A data frame with one row per observation, in time order.
+#' @param speed_column Name or index of the column to store speeds in. It is
+#'   created if it doesn't exist.
+#' @param time_column Name or index of the column of timestamps (POSIXct, as
+#'   produced by [column.replace.str2time()] or [compose_time()]).
+#' @param distance_column Name or index of the column of cumulative distance
+#'   (for example odometer readings), as numbers.
+#' @return `speed_data`, with `speed_column` filled in. The first row has no
+#'   previous row, so its speed is left as it was (`NA` for a new column).
+#' @details Speed is `(distance - previous distance) / (seconds elapsed /
+#'   3600)`. Two rows with the same timestamp give `Inf` or `NaN`. Prints a
+#'   one-line summary when it finishes.
+#' @family time functions
 #' @examples
-#' # Creating a data frame
-#' df <- data.frame(time = as.POSIXct(c('2021-01-01 01:00:00', '2021-01-01 02:00:00')),
-#'                  distance = c(0, 100))
-#' df <- calc_speed(df, 'speed', 'time', 'distance')
-#' # df now has a new column 'speed' with the calculated speeds
+#' trip <- data.frame(time = as.POSIXct(c("2021-01-01 01:00:00", "2021-01-01 02:00:00",
+#'                                        "2021-01-01 02:30:00"), tz = "UTC"),
+#'                    km = c(0, 60, 100))
+#' calc_speed(trip, "kmh", "time", "km")  # NA, 60, 80
 #' @export
-
 calc_speed = function (speed_data, speed_column, time_column, distance_column) { # calculate speed from time and distance values
   
   nr = nrow(speed_data)
@@ -116,6 +130,6 @@ calc_speed = function (speed_data, speed_column, time_column, distance_column) {
     speed_data[[speed_column]][-1] = speed
   }
 
-  cat("\nFinished processing", nr, "rows")
+  cat("Finished processing", nr, "rows\n")
   return(speed_data)
 }

@@ -2,16 +2,28 @@
 % Please edit documentation in R/r-utils.r
 \name{fcatln}
 \alias{fcatln}
-\title{Append Data with Newline}
+\title{Append a Line to a Log File}
 \usage{
 fcatln(...)
 }
 \arguments{
-\item{...}{Objects to be written followed by a newline.}
+\item{...}{Objects to write on one line, joined with spaces.}
+}
+\value{
+\code{NULL}, invisibly. Called for its side effect of writing to the file.
 }
 \description{
-Appends the specified objects to a file and adds a newline after the objects. By default, this function appends to the file named 'console.txt'.
+Like \code{\link[=fcat]{fcat()}}, but joins its arguments with spaces (as \code{\link[=paste]{paste()}} does) and
+ends the line, so each call adds one line to \code{console.txt}.
+}
+\examples{
+\dontrun{
+fcatln("Participants analysed:", 12)  # writes "Participants analysed: 12"
+}
 }
 \seealso{
-\code{\link{fcat}} for appending without automatic newline.
+Other console helpers:
+\code{\link[=fcat]{fcat()}},
+\code{\link[=userwait]{userwait()}}
 }
+\concept{console helpers}

@@ -2,16 +2,29 @@
 % Please edit documentation in R/palette-utils.R
 \name{plot_viridis_palettes}
 \alias{plot_viridis_palettes}
-\title{Returns the viridis palettes in a ggplot object}
+\title{Show the Viridis Palettes}
 \usage{
 plot_viridis_palettes()
 }
 \value{
-a ggplot object. plot it or theme it as you please
+A ggplot object. Print it to draw the plot, or add ggplot2 layers
+and themes first.
 }
 \description{
-See \code{\link{plot_brewer_palettes}}
-and \code{\link{plot_wesanderson_palettes}} for comparable functions. see
-\code{\link{plot_all_nice_palettes}} for a convenience function that plots
-everything.
+Draws every viridis palette as a continuous ramp, one row each, so you can
+compare them. These palettes are perceptually uniform and readable by
+people with common forms of colour blindness.
 }
+\examples{
+plot_viridis_palettes()
+}
+\seealso{
+Other palette functions:
+\code{\link[=get_palette]{get_palette()}},
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}},
+\code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}},
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}},
+\code{\link[=plot_palette]{plot_palette()}},
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}}
+}
+\concept{palette functions}

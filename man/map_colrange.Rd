@@ -2,7 +2,7 @@
 % Please edit documentation in R/dataexpander.r
 \name{map_colrange}
 \alias{map_colrange}
-\title{Map Values from Source Columns to Target Columns Based on Conditions}
+\title{Spread Answers Stored Across Several Columns into One Column per Option}
 \usage{
 map_colrange(
   dt,
@@ -15,39 +15,65 @@ map_colrange(
 )
 }
 \arguments{
-\item{dt}{A data frame containing the source and target columns.}
+\item{dt}{A data frame holding both the source columns and the (usually
+empty) target columns.}
 
-\item{sourcecolstart}{An integer indicating the starting index of the source columns.}
+\item{sourcecolstart}{Integer. Index of the first source column.}
 
-\item{sourcerange}{An integer specifying the number of consecutive columns to consider as source columns starting from \code{sourcecolstart}.}
+\item{sourcerange}{Integer. How many consecutive source columns there are.}
 
-\item{targetcolstart}{An integer indicating the starting index of the target columns.}
+\item{targetcolstart}{Integer. Index of the first target column, the one
+for option code \code{targetmin}.}
 
-\item{targetrange}{An integer specifying the number of consecutive columns to consider as target columns starting from \code{targetcolstart}.}
+\item{targetrange}{Integer. How many consecutive target columns there are:
+one per possible option.}
 
-\item{value}{The value to assign to the target column cells; can be a static value or 'rank' to assign ranking based on position in the source range.}
+\item{value}{What to write into each matched target cell: any value (for
+example \code{1}, \code{TRUE} or \code{"x"}), or the string \code{"rank"} to write the source
+position instead.}
 
-\item{targetmin}{The code that maps to the first target column (defaults to 1).}
+\item{targetmin}{Integer. The option code that maps to the first target
+column. Defaults to 1; use 0 if options are numbered from 0.}
 }
 \value{
-A data frame with modified target columns based on the mapping rules.
+\code{dt}, a data frame of the same shape, with the target cells filled
+in. Cells for options nobody chose are left as they were.
 }
 \description{
-This function maps values from specified source columns in a data frame
-to target columns based on the provided conditions. It is useful for re-assigning
-values based on column indices and specific rules.
+Survey tools often export a ranking or "pick your top N" question as N
+columns, each holding the code of the option chosen in that position (first
+choice, second choice, ...). \code{map_colrange()} turns that into one column per
+option, so each option can be counted, compared or correlated directly.
 }
 \details{
-the number in the source column is the column to be mapped to
-if value='rank' then the number stored is the is the position in source column range, else it is value
+For every row, each code found in the source columns points to a target
+column: code \code{targetmin} goes to the first target column, \code{targetmin + 1} to
+the second, and so on. That target cell is set to \code{value}, or with
+\code{value = "rank"}, to the position of the source column the code came from (1
+for the first source column, 2 for the second, ...).
 
-Cells that are \code{NA}, empty or only whitespace are skipped. Codes must be whole numbers
-between \code{targetmin} and \code{targetmin + targetrange - 1}.
+Source cells that are \code{NA}, empty or only whitespace are skipped,
+and the number skipped is reported. Codes must be whole numbers from
+\code{targetmin} to \code{targetmin + targetrange - 1}; anything else stops with an
+error naming the row and column, so mistyped data can't silently land in
+the wrong column. Prints a one-line summary when it finishes.
 }
 \examples{
-dt <- data.frame(matrix(ncol = 5, nrow = 3))
-map_colrange(dt, 1, 2, 4, 2, "rank")
+# Two participants ranked their top 2 of 3 features (codes 1-3).
+# Columns 3-5 will hold each feature's rank.
+answers <- data.frame(first = c(3, 1), second = c(1, NA),
+                      feature1 = NA, feature2 = NA, feature3 = NA)
+map_colrange(answers, sourcecolstart = 1, sourcerange = 2,
+             targetcolstart = 3, targetrange = 3, value = "rank")
+}
+\seealso{
+Other survey data functions:
+\code{\link[=countvalues]{countvalues()}},
+\code{\link[=countvalues.matrix]{countvalues.matrix()}},
+\code{\link[=countvalues.vector]{countvalues.vector()}},
+\code{\link[=map_delim]{map_delim()}}
 }
 \author{
 Arvind Venkataramani
 }
+\concept{survey data functions}

@@ -2,42 +2,58 @@
 % Please edit documentation in R/cardsort-similarity.r
 \name{compute_similarity_matrix}
 \alias{compute_similarity_matrix}
-\title{Compute a Similarity Matrix from Card Sort Data}
+\title{Count How Often Each Pair of Cards Was Sorted Together}
 \usage{
 compute_similarity_matrix(cards_table, card_sort_table)
 }
 \arguments{
-\item{cards_table}{A data frame with at least two columns: \code{card_number} and \code{card_label},
-which contain the identifiers (numbers or strings) and display labels for the cards, respectively.}
+\item{cards_table}{A data frame with one row per card and columns
+\code{card_number} (an ID: number, text or factor) and \code{card_label} (the name
+shown in the result).}
 
-\item{card_sort_table}{A data frame representing the card sort results, expected to have
-columns for \code{participant}, \code{card_number}, and \code{category_label}, where each row represents
-a card placed in a category by a participant.}
+\item{card_sort_table}{A data frame with one row per card placed by a
+participant, and columns \code{participant}, \code{card_number} and
+\code{category_label} (the participant's name for the group).}
 }
 \value{
-A square matrix with one row and column per row of \code{cards_table}, in that order and
-named by \code{card_label}. Element (i, j) is the number of participants who placed cards i and j
-in the same category.
+A square numeric matrix with one row and column per row of
+\code{cards_table}, in that order and named by \code{card_label}. Cell \verb{[i, j]} is
+the number of participants who put cards i and j in the same group. It is
+symmetric, and the diagonal is 0.
 }
 \description{
-This function computes a similarity matrix based on card sort data, which helps in understanding
-how often different cards are grouped together by different participants.
+The core summary of an open or closed card sort: for every pair of cards,
+the number of participants who put both in the same group. Cards that many
+participants group together are close in their mental model. The result
+feeds straight into clustering, as in the example, and from there into
+\code{\link[=plot_dendrogram]{plot_dendrogram()}}.
 }
 \details{
-Cards in \code{card_sort_table} are matched to \code{cards_table} by \code{card_number}, so card numbers need
-not be 1..n or in any order. Rows with a missing \code{category_label} are treated as unplaced cards
-and ignored. A card that is listed twice in the same category by one participant is counted once.
-The diagonal of the matrix is zero.
-
-It is an error for \code{cards_table} to repeat a \code{card_number}, or for \code{card_sort_table} to use a
-\code{card_number} that is not in \code{cards_table}.
+Cards are matched to \code{cards_table} by \code{card_number}, so the numbers
+need not be 1..n or in any order. Rows with a missing \code{category_label}
+are treated as cards the participant didn't place, and ignored. A card
+listed twice in the same group by one participant counts once. It is an
+error for \code{cards_table} to repeat a \code{card_number}, or for
+\code{card_sort_table} to use one that isn't in \code{cards_table}.
 }
 \examples{
-cards <- data.frame(card_number = 1:3, card_label = c("A", "B", "C"))
-sorts <- data.frame(participant = c(1, 1, 1, 2, 2, 2),
-                    card_number = c(1, 2, 3, 1, 2, 3),
-                    category_label = c("X", "X", "Y", "Y", "Y", "X"))
-sim_matrix <- compute_similarity_matrix(cards, sorts)
-# Both participants put cards A and B together, so sim_matrix["A", "B"] is 2.
-# No one put C with A or B, so those cells are 0.
+cards <- data.frame(card_number = 1:4,
+                    card_label = c("Billing", "Invoices", "Profile", "Password"))
+sorts <- data.frame(participant    = rep(c("P1", "P2", "P3"), each = 4),
+                    card_number    = rep(1:4, 3),
+                    category_label = c("Money", "Money", "Me", "Me",
+                                       "Pay", "Pay", "Account", "Account",
+                                       "Admin", "Admin", "Admin", "Security"))
+sim <- compute_similarity_matrix(cards, sorts)
+sim
+
+# Turn agreement into distance (0 = always together) and cluster
+clusters <- hclust(as.dist(1 - sim / 3), method = "average")
+plot_dendrogram(clusters, nclusters = 2, data_name = "the example card sort")
 }
+\seealso{
+Other card sorting functions:
+\code{\link[=plot_dendrogram]{plot_dendrogram()}},
+\code{\link[=tangle_and_save]{tangle_and_save()}}
+}
+\concept{card sorting functions}

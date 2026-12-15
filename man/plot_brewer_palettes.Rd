@@ -2,17 +2,29 @@
 % Please edit documentation in R/palette-utils.R
 \name{plot_brewer_palettes}
 \alias{plot_brewer_palettes}
-\title{returns the RColorBrewer palettes as a ggplot object}
+\title{Show the RColorBrewer Palettes}
 \usage{
 plot_brewer_palettes()
 }
 \value{
-a ggplot object. plot it or theme it as you please
+A ggplot object. Print it to draw the plot, or add ggplot2 layers
+and themes first.
 }
 \description{
-Yes I know display.brewer.all exists but it's ugly and it can't
-be combined with other palettes. see \code{\link{plot_viridis_palettes}}
-and \code{\link{plot_wesanderson_palettes}} for comparable functions. see
-\code{\link{plot_all_nice_palettes}} for a convenience function that plots
-everything.
+Draws every RColorBrewer palette at its full size, one row each. Unlike
+\code{\link[RColorBrewer:display.brewer.all]{RColorBrewer::display.brewer.all()}}, the result is a ggplot object, so it
+can be themed and combined with other plots.
 }
+\examples{
+plot_brewer_palettes()
+}
+\seealso{
+Other palette functions:
+\code{\link[=get_palette]{get_palette()}},
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}},
+\code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}},
+\code{\link[=plot_palette]{plot_palette()}},
+\code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}},
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}}
+}
+\concept{palette functions}

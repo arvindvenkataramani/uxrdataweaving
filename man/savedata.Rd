@@ -2,41 +2,42 @@
 % Please edit documentation in R/dataio.r
 \name{savedata}
 \alias{savedata}
-\title{Save Data to Files}
+\title{Save a Table as a CSV File}
 \usage{
 savedata(data, name = "", prefix = "data")
 }
 \arguments{
-\item{data}{The data to be saved, expected to be a data frame or matrix.}
+\item{data}{The data frame or matrix (including a two-way table) to save.}
 
-\item{name}{An optional name for the data, used in the file names if provided.
-If not specified, the name is derived from the variable name used when calling the function.}
+\item{name}{The name used in the file name. If left empty, it is taken from
+the expression passed as \code{data}: \code{savedata(results)} uses \code{"results"}, and
+\code{savedata(study$results)} uses the part after the last \code{$}.}
 
-\item{prefix}{A prefix to prepend to the file names (defaults to "data").}
+\item{prefix}{Text put before the name, separated by \verb{_}. Defaults to
+\code{"data"}. It may include a folder, as in \code{file.path("output", "table")}.}
 }
 \value{
 The path of the CSV file written, invisibly.
 }
 \description{
-This function saves data to files in CSV and RDA formats, with customizable naming options.
+Writes a data frame or matrix to a CSV file named \verb{<prefix>_<name>.csv}.
+Handy for saving intermediate and final tables from an analysis with
+consistent file names.
 }
 \details{
-The function saves the input data to two files: one in CSV format and another in RDA format.
-The CSV file is suitable for interoperability with other software, while the RDA file preserves
-the data structure for use within R.
-
-If the \code{name} parameter is not provided, the function attempts to extract the name of the data variable
-from the calling environment. If the data type is not compatible with saving (not a data frame or matrix),
-an error is thrown.
+The file is written with \code{\link[utils:write.csv]{utils::write.csv()}} into the working
+directory (unless \code{prefix} includes a folder), replacing any file of the
+same name. Row names are written as the first column, and \code{NA} is written
+as an empty cell. Anything other than a data frame or matrix is an error.
+Reports the file name with a message.
 }
 \examples{
-\dontrun{
-# Saving a data frame to files with custom name and prefix
-savedata(mtcars, name = "mydata", prefix = "results")
-
-# Saving a matrix to files with automatic name extraction
-my_matrix <- matrix(1:9, nrow = 3)
-savedata(my_matrix)
+results <- data.frame(feature = c("A", "B"), votes = c(12, 7))
+path <- savedata(results, prefix = file.path(tempdir(), "table"))
+basename(path)  # "table_results.csv"
 }
-
+\seealso{
+Other file input/output functions:
+\code{\link[=importdata]{importdata()}}
 }
+\concept{file input/output functions}

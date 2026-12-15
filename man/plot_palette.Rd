@@ -2,27 +2,35 @@
 % Please edit documentation in R/palette-utils.R
 \name{plot_palette}
 \alias{plot_palette}
-\title{Plot Custom Palette}
+\title{Preview a Set of Colours}
 \usage{
 plot_palette(palette_colors, palette_name = "Custom Palette")
 }
 \arguments{
-\item{palette_colors}{A character vector containing the colors of the custom palette.}
+\item{palette_colors}{Character vector of colours: names (\code{"red"}) or hex
+codes (\code{"#1B9E77"}), such as the output of \code{\link[=get_palette]{get_palette()}}.}
 
-\item{palette_name}{A string specifying the name of the custom palette (defaults to "Custom Palette").}
+\item{palette_name}{String shown in the title, "Display of \code{palette_name}".
+Defaults to \code{"Custom Palette"}.}
 }
 \value{
-A ggplot object representing the custom color palette plot.
+A ggplot object. Print it to draw the plot.
 }
 \description{
-This function generates a plot to display a custom color palette.
-}
-\details{
-The function creates a data frame containing the colors and their order, then uses ggplot2 to generate a plot
-displaying the custom color palette as colored tiles. The plot title is set to "Display of \code{palette_name}".
+Draws a vector of colours as a row of tiles, to check a palette before
+using it in a chart.
 }
 \examples{
-# Create and plot a custom palette
-my_palette <- c("red", "green", "blue", "yellow")
-plot_palette(my_palette, palette_name = "My Custom Palette")
+plot_palette(c("red", "green", "blue", "yellow"), palette_name = "Primary-ish")
+plot_palette(get_palette("viridis", "mako", 6), palette_name = "mako")
 }
+\seealso{
+Other palette functions:
+\code{\link[=get_palette]{get_palette()}},
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}},
+\code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}},
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}},
+\code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}},
+\code{\link[=plot_wesanderson_palettes]{plot_wesanderson_palettes()}}
+}
+\concept{palette functions}

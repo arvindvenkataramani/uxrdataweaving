@@ -1,42 +1,44 @@
-#' Plot and Save Tanglegram
+#' Compare Two Dendrograms Side by Side and Save as PDF
 #'
-#' @description This function generates and saves a
-#'   \code{\link[dendextend]{tanglegram}} that compares two dendrograms.
-#'   \href{https://cran.r-project.org/web/packages/dendextend/vignettes/dendextend.html#tanglegram}{This
-#'   guide} to the \code{\link[dendextend]{dendextend}} packagecontains examples
-#'   and explanations. It also saves the plot to make it easy to create
-#'   tanglegrams in R Markdown files in Rstudio. This is because the traditional
-#'   method of saving plot objects doesn't work in R Markdown (i.e. RStudio
-#'   notebooks), and needs to be called from a script or command line.
+#' Draws a tanglegram: two dendrograms facing each other, with lines joining
+#' the same item in each. Use it to compare how two groups of participants
+#' sorted the same cards, or how two clustering methods group the same data.
+#' Crossing lines show where the two disagree.
 #'
-#' @param dend_list A list containing two dendrograms to be plotted as a
-#'   tanglegram.
-#' @param title_a Title for the left dendrogram.
-#' @param title_b Title for the right dendrogram.
-#' @param filename Name of the file to save the plot to, without file extension.
-#' @param width Width of the output PDF file in inches.
-#' @param height Height of the output PDF file in inches.
-#' @param line_width Width of the lines connecting the dendrogram nodes.
-#' @param align Logical; whether to attempt to reorder the dendrogram leaves to
-#'   align them better (defaults to FALSE).
+#' The plot is written straight to a PDF file, because base-graphics
+#' tanglegrams can't be saved from an R Markdown or notebook chunk.
+#' [This guide](https://cran.r-project.org/web/packages/dendextend/vignettes/dendextend.html#tanglegram)
+#' to the dendextend package explains how to read a tanglegram.
+#'
+#' @param dend_list The two dendrograms to compare: a [dendextend::dendlist()]
+#'   or a list of two `dendrogram` objects. Both should contain the same
+#'   labels.
+#' @param title_a,title_b Titles for the left and right dendrograms.
+#' @param filename File name for the PDF, without the `.pdf` extension. May
+#'   include a folder.
+#' @param width,height Size of the PDF page, in inches.
+#' @param line_width Number. Width of the dendrogram branches.
+#' @param align Logical. If `TRUE`, first reorders the leaves of both
+#'   dendrograms to reduce crossing lines (with [dendextend::untangle()]), and
+#'   adds `-aligned` to the file name. Defaults to `FALSE`.
 #' @return The path of the PDF file written, invisibly.
-#' @details If `align` is set to TRUE, the function attempts to reorder the
-#'   dendrogram leaves to align them better, making the graph cleaner and easier
-#'   to interpret using the `untangle` function from the 'dendextend' package.
-#'   The plot is saved as a PDF file with the specified filename, and the file
-#'   extension ".pdf" is automatically added. The tanglegram is generated using
-#'   the `tanglegram` function from the 'dendextend' package.
-#'
+#' @details Branches shared by both dendrograms are coloured to highlight the
+#'   subtrees they have in common. dendextend does that colouring with the
+#'   colorspace package, which is installed with this one. An existing file of
+#'   the same name is replaced.
+#' @family card sorting functions
 #' @examples
-#' \dontrun{
-#' # Compare two clusterings of the same items, and save the tanglegram as tanglegram_plot.pdf
+#' # Two clusterings of the same items
 #' d <- dist(USArrests[1:10, ])
-#' dends <- dendextend::dendlist(as.dendrogram(hclust(d, "complete")), as.dendrogram(hclust(d, "average")))
-#' tangle_and_save(dends, "Complete linkage", "Average linkage", "tanglegram_plot",
-#'                 width = 8, height = 6, line_width = 2)
-#' }
+#' dends <- dendextend::dendlist(as.dendrogram(hclust(d, "complete")),
+#'                               as.dendrogram(hclust(d, "average")))
+#' path <- tangle_and_save(dends, "Complete linkage", "Average linkage",
+#'                         file.path(tempdir(), "linkage-comparison"),
+#'                         width = 8, height = 6, line_width = 2, align = TRUE)
+#' basename(path)  # "linkage-comparison-aligned.pdf"
 #' @importFrom dendextend tanglegram untangle
 #' @importFrom grDevices pdf dev.off
+#' @importFrom colorspace rainbow_hcl
 #' @export
 
 tangle_and_save <- function (dend_list, title_a, title_b, filename, width, height, line_width, align = FALSE) {

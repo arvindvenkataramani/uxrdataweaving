@@ -14,13 +14,21 @@ devtools is not installed; use roxygen2, testthat and `R CMD` directly. Run from
 - Run all tests: `Rscript -e 'testthat::test_local()'`
 - Run one test file: `Rscript -e 'testthat::test_local(filter = "dataexpander")'` (matches `tests/testthat/test-<filter>.R`)
 - Load for interactive use: `pkgload::load_all()`
-- Full check: build and check in a scratch directory, not the repo: `R CMD build <repo>` then `R CMD check --no-manual uxrdataweaving_0.1.0.tar.gz`. It currently passes with one NOTE, about the `data_set.*` globals.
+- Full check: build and check in a scratch directory, not the repo: `R CMD build <repo>` then `R CMD check --no-manual uxrdataweaving_0.1.0.tar.gz`. It currently passes with one NOTE, about the `data_set.*` globals. Building needs pandoc (installed with Homebrew) for the vignettes.
+- Documentation site: `Rscript -e 'pkgdown::build_site(preview = FALSE)'` builds into `docs/`, which is gitignored. The site has no `url` set yet, so `pkgdown::check_pkgdown()` fails; `build_site()` still works.
+- Reinstall the package after changes (`R CMD INSTALL .`); vignettes and the ADAS notebook use the installed copy.
 
 Tests use testthat edition 3 and live in `tests/testthat/`, one file per `R/` file.
 
+This file lives in `.claude/` rather than the repo root because pkgdown publishes every top-level `.md` file.
+
+## Documentation
+
+Docs are written for UX researchers who know some R but not this package. Every exported function's roxygen block has: a Title Case title that names the research task; a description saying what research problem it solves; each `@param` with its type and default; a `@return` stating the shape returned; `@details` for rules, errors and side effects (printed summaries, messages); one `@family` tag (survey data, card sorting, data cleaning, file input/output, time, palette, console helpers); and a runnable example on small made-up data. Examples that write files write under `tempdir()` instead of using `\dontrun{}`; only interactive or working-directory-writing examples (`userwait`, `fcat`, `fcatln`) use `\dontrun{}`. Package-level docs are in `R/uxrdataweaving-package.R` (`?uxrdataweaving`), `README.md`, the two vignettes in `vignettes/`, and the reference grouping in `_pkgdown.yml`; a new exported function needs adding to `_pkgdown.yml` and the overview.
+
 ## How the package is put together
 
-- **roxygen2 owns `NAMESPACE` and `man/`.** Never edit them by hand: edit the `#'` blocks in `R/*.r` and regenerate. Markdown is on (`Roxygen: list(markdown = TRUE)`), so backticks render as code. A function is public only if its roxygen block has `@export`. Every package used via `@importFrom`/`@import` must also be listed under `Imports:` in `DESCRIPTION`. Examples that touch files go inside `\dontrun{}`.
+- **roxygen2 owns `NAMESPACE` and `man/`.** Never edit them by hand: edit the `#'` blocks in `R/*.r` and regenerate. Markdown is on (`Roxygen: list(markdown = TRUE)`), so backticks render as code. A function is public only if its roxygen block has `@export`. Every package used via `@importFrom`/`@import` must also be listed under `Imports:` in `DESCRIPTION`.
 - **`scripts/loadlib.r` is not part of the package** (it is in `.Rbuildignore`). It holds the `loadlib.*()` helpers that `library()` groups of packages into an analysis session; analyses `source()` it. Don't move it back into `R/`: package code must not attach packages.
 - **Palettes and tanglegrams:** `R/palette-utils.R` holds `get_palette()` and the `plot_*_palettes()` helpers (combined with patchwork); `R/tanglegram.R` holds `tangle_and_save()`, which writes a PDF because tanglegrams can't be saved from an R Markdown chunk. `Sandbox.Rmd` is a scratch notebook, excluded from the build.
 - **Return-type rule: same shape in, same shape out.** A data frame stays a data frame, a matrix a matrix, a table a table, a vector a vector, and data frame columns keep their own types (work column by column with `lapply`, never `apply()`, which turns a data frame into a space-padded character matrix). Counts come back as a single number for a vector and a named numeric vector for 2-D input. Times are `POSIXct`; palettes are plain character vectors. Tests in `tests/testthat/` pin these shapes.

@@ -2,16 +2,28 @@
 % Please edit documentation in R/palette-utils.R
 \name{plot_wesanderson_palettes}
 \alias{plot_wesanderson_palettes}
-\title{Returns the Wes Anderson palettes in a ggplot object}
+\title{Show the Wes Anderson Palettes}
 \usage{
 plot_wesanderson_palettes()
 }
 \value{
-a ggplot object. plot it or theme it as you please
+A ggplot object. Print it to draw the plot, or add ggplot2 layers
+and themes first.
 }
 \description{
-See \code{\link{plot_brewer_palettes}}
-and \code{\link{plot_viridis_palettes}} for comparable functions. see
-\code{\link{plot_all_nice_palettes}} for a convenience function that plots
-everything.
+Draws every palette in the wesanderson package, one row each, so you can
+compare them.
 }
+\examples{
+plot_wesanderson_palettes()
+}
+\seealso{
+Other palette functions:
+\code{\link[=get_palette]{get_palette()}},
+\code{\link[=get_viridis_palette_names]{get_viridis_palette_names()}},
+\code{\link[=plot_all_nice_palettes]{plot_all_nice_palettes()}},
+\code{\link[=plot_brewer_palettes]{plot_brewer_palettes()}},
+\code{\link[=plot_palette]{plot_palette()}},
+\code{\link[=plot_viridis_palettes]{plot_viridis_palettes()}}
+}
+\concept{palette functions}

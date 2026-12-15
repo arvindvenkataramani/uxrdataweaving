@@ -1,29 +1,47 @@
 
-#' Map Values from Source Columns to Target Columns Based on Conditions
+#' Spread Answers Stored Across Several Columns into One Column per Option
 #'
-#' This function maps values from specified source columns in a data frame
-#' to target columns based on the provided conditions. It is useful for re-assigning
-#' values based on column indices and specific rules.
+#' Survey tools often export a ranking or "pick your top N" question as N
+#' columns, each holding the code of the option chosen in that position (first
+#' choice, second choice, ...). `map_colrange()` turns that into one column per
+#' option, so each option can be counted, compared or correlated directly.
 #'
-#' the number in the source column is the column to be mapped to
-#' if value='rank' then the number stored is the is the position in source column range, else it is value
+#' For every row, each code found in the source columns points to a target
+#' column: code `targetmin` goes to the first target column, `targetmin + 1` to
+#' the second, and so on. That target cell is set to `value`, or with
+#' `value = "rank"`, to the position of the source column the code came from (1
+#' for the first source column, 2 for the second, ...).
 #'
-#' Cells that are `NA`, empty or only whitespace are skipped. Codes must be whole numbers
-#' between `targetmin` and `targetmin + targetrange - 1`.
-#'
-#' @param dt A data frame containing the source and target columns.
-#' @param sourcecolstart An integer indicating the starting index of the source columns.
-#' @param sourcerange An integer specifying the number of consecutive columns to consider as source columns starting from `sourcecolstart`.
-#' @param targetcolstart An integer indicating the starting index of the target columns.
-#' @param targetrange An integer specifying the number of consecutive columns to consider as target columns starting from `targetcolstart`.
-#' @param value The value to assign to the target column cells; can be a static value or 'rank' to assign ranking based on position in the source range.
-#' @param targetmin The code that maps to the first target column (defaults to 1).
-#' @return A data frame with modified target columns based on the mapping rules.
+#' @param dt A data frame holding both the source columns and the (usually
+#'   empty) target columns.
+#' @param sourcecolstart Integer. Index of the first source column.
+#' @param sourcerange Integer. How many consecutive source columns there are.
+#' @param targetcolstart Integer. Index of the first target column, the one
+#'   for option code `targetmin`.
+#' @param targetrange Integer. How many consecutive target columns there are:
+#'   one per possible option.
+#' @param value What to write into each matched target cell: any value (for
+#'   example `1`, `TRUE` or `"x"`), or the string `"rank"` to write the source
+#'   position instead.
+#' @param targetmin Integer. The option code that maps to the first target
+#'   column. Defaults to 1; use 0 if options are numbered from 0.
+#' @return `dt`, a data frame of the same shape, with the target cells filled
+#'   in. Cells for options nobody chose are left as they were.
+#' @details Source cells that are `NA`, empty or only whitespace are skipped,
+#'   and the number skipped is reported. Codes must be whole numbers from
+#'   `targetmin` to `targetmin + targetrange - 1`; anything else stops with an
+#'   error naming the row and column, so mistyped data can't silently land in
+#'   the wrong column. Prints a one-line summary when it finishes.
+#' @family survey data functions
 #' @export
 #' @author Arvind Venkataramani
 #' @examples
-#' dt <- data.frame(matrix(ncol = 5, nrow = 3))
-#' map_colrange(dt, 1, 2, 4, 2, "rank")
+#' # Two participants ranked their top 2 of 3 features (codes 1-3).
+#' # Columns 3-5 will hold each feature's rank.
+#' answers <- data.frame(first = c(3, 1), second = c(1, NA),
+#'                       feature1 = NA, feature2 = NA, feature3 = NA)
+#' map_colrange(answers, sourcecolstart = 1, sourcerange = 2,
+#'              targetcolstart = 3, targetrange = 3, value = "rank")
 map_colrange = function(dt, sourcecolstart, sourcerange, targetcolstart, targetrange, value, targetmin=1) {
   if (missing(dt) || missing(sourcecolstart) || missing(sourcerange) ||
       missing(targetcolstart) || missing(targetrange) ||
@@ -49,39 +67,61 @@ map_colrange = function(dt, sourcecolstart, sourcerange, targetcolstart, targetr
       else dt[r, tc] = value
     }
   }
-  cat("\nFinished processing", nr, "rows")
+  cat("Finished processing", nr, "rows")
   if (blankcount) cat(", skipping", blankcount, "empty cells")
+  cat("\n")
 
   return(dt)
 }
 
-#' Map Delimited Values from a Source Column to Target Columns
+#' Spread a Multi-Select Answer Stored in One Cell into One Column per Option
 #'
-#' This function parses and maps delimited numeric values from a specified source column
-#' in a data frame to target columns. It facilitates dynamic data reassignment based on
-#' delimited values within single, source column cells.
+#' Multi-select ("check all that apply") questions are often exported as a
+#' single cell listing the chosen option codes, such as `"1,3,5"`.
+#' `map_delim()` turns that into one column per option, so each option can be
+#' counted, compared or correlated directly.
 #'
-#' the delimited numbers are the columns to be mapped to
-#' if parameter value='rank' then the number stored is the position in delimited list, else it is value
+#' Each code in a cell points to a target column: code `targetmin` goes to the
+#' first target column, `targetmin + 1` to the second, and so on. That target
+#' cell is set to `value`, or with `value = "rank"`, to the code's position in
+#' the list (1 for the first code listed, 2 for the second, ...), which suits
+#' ranking questions exported as an ordered list.
 #'
-#' Cells that are `NA`, empty or only whitespace are skipped. Items are read as decimal
-#' numbers, ignoring surrounding whitespace; an item that is not a number is skipped with a
-#' warning. Codes must be whole numbers between `targetmin` and `targetmin + targetrange - 1`.
-#'
-#' @param dt A data frame containing the source and target columns.
-#' @param sourcecol An integer indicating the index of the source column containing delimited values.
-#' @param targetcolstart An integer indicating the starting index of the target columns.
-#' @param targetrange An integer specifying the number of consecutive columns to consider as target columns starting from `targetcolstart`.
-#' @param value The value to assign to the target column cells; can be a static value or 'rank' to assign ranking based on item position within the delimited list.
-#' @param targetmin The code that maps to the first target column (defaults to 1).
-#' @param sep The delimiter between items in a cell (defaults to ",").
-#' @return A data frame with modified target columns based on the mapped values from the source column.
+#' @param dt A data frame holding both the source column and the (usually
+#'   empty) target columns.
+#' @param sourcecol Integer. Index of the column holding the delimited codes.
+#'   It may be character, numeric (a single code per cell) or factor.
+#' @param targetcolstart Integer. Index of the first target column, the one
+#'   for option code `targetmin`.
+#' @param targetrange Integer. How many consecutive target columns there are:
+#'   one per possible option.
+#' @param value What to write into each matched target cell: any value (for
+#'   example `1`, `TRUE` or `"x"`), or the string `"rank"` to write the list
+#'   position instead.
+#' @param targetmin Integer. The option code that maps to the first target
+#'   column. Defaults to 1; use 0 if options are numbered from 0.
+#' @param sep String. The delimiter between codes in a cell. Defaults to `","`.
+#' @return `dt`, a data frame of the same shape, with the target cells filled
+#'   in. Cells for options not chosen are left as they were.
+#' @details Cells that are `NA`, empty or only whitespace are skipped, and the
+#'   number skipped is reported. Codes are read as decimal numbers, ignoring
+#'   surrounding spaces, so `"08"` is 8. An item that is not a number (such as
+#'   the empty item in `"1,,2"`) is skipped with a warning, because it can make
+#'   ranks unreliable. A code listed twice in one cell gives a warning, and the
+#'   later position wins. Codes must be whole numbers from `targetmin` to
+#'   `targetmin + targetrange - 1`; anything else stops with an error naming the
+#'   row. Prints a one-line summary when it finishes.
+#' @family survey data functions
 #' @export
 #' @author Arvind Venkataramani
 #' @examples
-#' dt <- data.frame(matrix(ncol = 5, nrow = 3))
-#' dt[1, 2] <- "1,3"
-#' map_delim(dt, 2, 3, 3, "value")
+#' # "Which features do you use?" with options 1-3, exported as one column.
+#' answers <- data.frame(used = c("1,3", "2", ""),
+#'                       feature1 = NA, feature2 = NA, feature3 = NA)
+#' map_delim(answers, sourcecol = 1, targetcolstart = 2, targetrange = 3, value = 1)
+#'
+#' # The same cells read as a ranking: the first code listed gets rank 1.
+#' map_delim(answers, 1, 2, 3, value = "rank")
 map_delim = function(dt, sourcecol, targetcolstart, targetrange, value, targetmin=1, sep=",") {
   if (missing(dt) || missing(sourcecol) ||
       missing(targetcolstart) || missing(targetrange) ||
@@ -113,8 +153,9 @@ map_delim = function(dt, sourcecol, targetcolstart, targetrange, value, targetmi
       else dt[r, tc] = value
     }
   }
-  cat("\nFinished processing", nr, "rows")
+  cat("Finished processing", nr, "rows")
   if (blankcount) cat(", skipping", blankcount, "empty cells")
+  cat("\n")
 
   return(dt)
 }

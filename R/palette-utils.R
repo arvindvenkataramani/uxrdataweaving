@@ -1,35 +1,45 @@
-#' Retrieve Color Palettes Based on Family and Name
+#' Get a Ready-Made Colour Palette
 #'
-#' This function provides an interface to generate color palettes from various
-#' sources including RColorBrewer, viridis, and wesanderson based on the
-#' specified criteria. use with scale_fill_manual() in ggplot2 workflows
+#' Returns colours from three well-designed palette collections: RColorBrewer,
+#' viridis (perceptually uniform and colour-blind friendly) and wesanderson.
+#' Use the result wherever ggplot2 takes a vector of colours, such as
+#' [ggplot2::scale_fill_manual()], or as the `palette` of [plot_dendrogram()].
+#' To browse the options, see [plot_all_nice_palettes()].
 #'
-#' @param family A string specifying the family of palettes to use
-#'   ("RColorBrewer", "viridis", or "wesanderson").
-#' @param name The name of the specific palette within the family to use. For
-#'   "viridis", any name from [get_viridis_palette_names()].
-#' @param ncolours The number of colors to return in the palette (defaults to
-#'   8).
-#' @param type The type of palette to generate, either "discrete" or
-#'   "continuous" (defaults to "discrete").
-#' @param reverse if TRUE reverses the palette colour order, FALSE by default
-#' @return A plain character vector of `ncolours` colour values.
-#' @details The function allows for the selection of palettes from the mentioned
-#' families with robust error checking on input parameters. "viridis" family
-#' palettes are continuous ramps, so `type` has no effect on them. For the
-#' "wesanderson" family, if more colours are requested than the palette has,
-#' the palette is automatically treated as continuous. For "RColorBrewer",
-#' asking for fewer than 3 colours returns the first colours of the palette.
+#' @param family The palette collection: `"RColorBrewer"` (the default),
+#'   `"viridis"` or `"wesanderson"`.
+#' @param name The palette's name within the collection, such as `"Dark2"`,
+#'   `"magma"` or `"Zissou1"`. For viridis, any name in
+#'   [get_viridis_palette_names()].
+#' @param ncolours Integer. How many colours to return. Defaults to 8.
+#' @param type `"discrete"` (the default) or `"continuous"`. Only matters for
+#'   wesanderson, where `"continuous"` interpolates between the palette's
+#'   colours.
+#' @param reverse Logical. If `TRUE`, returns the colours in reverse order.
+#'   Defaults to `FALSE`.
+#' @return A character vector of `ncolours` hex colour codes.
+#' @details Viridis palettes are continuous ramps, so any number of colours
+#'   works and `type` makes no difference. RColorBrewer palettes have between
+#'   8 and 12 colours: asking for fewer than 3 returns the first ones, and
+#'   asking for more than the palette has returns its maximum with a warning.
+#'   For wesanderson, asking for more colours than the palette has switches to
+#'   `"continuous"` automatically. An unknown family or name is an error.
+#' @family palette functions
 #' @examples
-#' get_palette("RColorBrewer", "Set1", 5)  # Returns a discrete palette with 5 colors from the Set1 palette of RColorBrewer
-#' get_palette("viridis", "magma", 10)      # Returns a discrete palette with 10 colors from the magma palette of viridis
-#' get_palette("wesanderson", "Zissou1", 5) # Returns a discrete palette from the Zissou1 palette of wesanderson
+#' get_palette()                                # 8 colours from RColorBrewer "Dark2"
+#' get_palette("viridis", "magma", 5)
+#' get_palette("wesanderson", "Zissou1", 3, reverse = TRUE)
+#'
+#' library(ggplot2)
+#' votes <- data.frame(feature = c("Search", "Filters", "Export"), n = c(12, 9, 4))
+#' ggplot(votes, aes(feature, n, fill = feature)) +
+#'   geom_col() +
+#'   scale_fill_manual(values = get_palette("RColorBrewer", "Set2", 3))
 #' @importFrom RColorBrewer brewer.pal brewer.pal.info
 #' @importFrom utils head
 #' @importFrom viridis viridis
 #' @importFrom wesanderson wes_palette wes_palettes
 #' @export
-
 get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, type = "discrete", reverse = FALSE) {
   if (!type %in% c("discrete", "continuous")) {
     stop("Invalid palette type specified. Type must be one of 'discrete' or 'continuous'.")
@@ -67,10 +77,17 @@ get_palette <- function(family = "RColorBrewer", name = "Dark2", ncolours = 8, t
   return(palette)
 }
 
-#' Convenience function to get documented viridis palette names with their
-#' corresponding option letters
+#' List the Viridis Palettes
 #'
-#' @return a data frame containing 'name' and 'option' columns
+#' The names [get_palette()] accepts for `family = "viridis"`, with the option
+#' letter each corresponds to in [viridis::viridis()] and the ggplot2
+#' `scale_*_viridis_*()` functions.
+#'
+#' @return A data frame with one row per palette and two character columns:
+#'   `name` (such as `"magma"`) and `option` (such as `"A"`).
+#' @family palette functions
+#' @examples
+#' get_viridis_palette_names()
 #' @export
 get_viridis_palette_names <- function() {
   # in the same order as the option variable
@@ -80,12 +97,20 @@ get_viridis_palette_names <- function() {
   ))
 }
 
-#' plots all nice palettes for you to see
+#' Show Every Available Palette at Once
 #'
-#' @description
-#' Plots RcolorBrewer, viridis, and wesanderson palettes so you can make good colour choices in your graphs. see
+#' Draws the RColorBrewer, viridis and wesanderson palettes side by side, so
+#' you can pick colours for a chart. Each panel's subtitle shows how to use
+#' that collection in ggplot2.
 #'
-#' @return The combined patchwork plot, invisibly. It is also printed.
+#' @return The combined plot (a patchwork object), invisibly. It is also
+#'   printed. Save it with [ggplot2::ggsave()]; it reads best at a large size,
+#'   such as 3840 x 2160 pixels.
+#' @family palette functions
+#' @seealso [plot_brewer_palettes()], [plot_viridis_palettes()] and
+#'   [plot_wesanderson_palettes()] for one collection at a time.
+#' @examples
+#' plot_all_nice_palettes()
 #' @importFrom patchwork plot_layout
 #' @export
 plot_all_nice_palettes <- function() {
@@ -104,17 +129,18 @@ plot_all_nice_palettes <- function() {
 }
 
 
-#' Returns the Wes Anderson palettes in a ggplot object
+#' Show the Wes Anderson Palettes
 #'
-#' @description See \code{\link{plot_brewer_palettes}}
-#'   and \code{\link{plot_viridis_palettes}} for comparable functions. see
-#'   \code{\link{plot_all_nice_palettes}} for a convenience function that plots
-#'   everything.
+#' Draws every palette in the wesanderson package, one row each, so you can
+#' compare them.
 #'
-#' @return a ggplot object. plot it or theme it as you please
+#' @return A ggplot object. Print it to draw the plot, or add ggplot2 layers
+#'   and themes first.
+#' @family palette functions
+#' @examples
+#' plot_wesanderson_palettes()
 #' @importFrom wesanderson wes_palette wes_palettes
 #' @export
-#'
 plot_wesanderson_palettes <- function() {
   # Obtain all palette names from the wesanderson package
   palette_names <- names(wes_palettes)
@@ -148,17 +174,19 @@ plot_wesanderson_palettes <- function() {
   return(p)
 }
 
-#' Returns the viridis palettes in a ggplot object
+#' Show the Viridis Palettes
 #'
-#' @description See \code{\link{plot_brewer_palettes}}
-#'   and \code{\link{plot_wesanderson_palettes}} for comparable functions. see
-#'   \code{\link{plot_all_nice_palettes}} for a convenience function that plots
-#'   everything.
+#' Draws every viridis palette as a continuous ramp, one row each, so you can
+#' compare them. These palettes are perceptually uniform and readable by
+#' people with common forms of colour blindness.
 #'
-#' @return a ggplot object. plot it or theme it as you please
+#' @return A ggplot object. Print it to draw the plot, or add ggplot2 layers
+#'   and themes first.
+#' @family palette functions
+#' @examples
+#' plot_viridis_palettes()
 #' @importFrom viridis viridis
 #' @export
-#'
 plot_viridis_palettes <- function() {
   # Provided palette names and their corresponding options
   viridis_palettes <- get_viridis_palette_names()
@@ -203,18 +231,19 @@ plot_viridis_palettes <- function() {
 }
 
 
-#' returns the RColorBrewer palettes as a ggplot object
+#' Show the RColorBrewer Palettes
 #'
-#' @description Yes I know display.brewer.all exists but it's ugly and it can't
-#'   be combined with other palettes. see \code{\link{plot_viridis_palettes}}
-#'   and \code{\link{plot_wesanderson_palettes}} for comparable functions. see
-#'   \code{\link{plot_all_nice_palettes}} for a convenience function that plots
-#'   everything.
+#' Draws every RColorBrewer palette at its full size, one row each. Unlike
+#' [RColorBrewer::display.brewer.all()], the result is a ggplot object, so it
+#' can be themed and combined with other plots.
 #'
-#' @return a ggplot object. plot it or theme it as you please
+#' @return A ggplot object. Print it to draw the plot, or add ggplot2 layers
+#'   and themes first.
+#' @family palette functions
+#' @examples
+#' plot_brewer_palettes()
 #' @importFrom RColorBrewer brewer.pal brewer.pal.info
 #' @export
-#'
 plot_brewer_palettes <- function() {
   # Retrieve all palette names correctly
   palette_names <- rownames(brewer.pal.info)
@@ -254,21 +283,20 @@ plot_brewer_palettes <- function() {
   return(p)
 }
 
-#' Plot Custom Palette
+#' Preview a Set of Colours
 #'
-#' This function generates a plot to display a custom color palette.
+#' Draws a vector of colours as a row of tiles, to check a palette before
+#' using it in a chart.
 #'
-#' @param palette_colors A character vector containing the colors of the custom palette.
-#' @param palette_name A string specifying the name of the custom palette (defaults to "Custom Palette").
-#' @return A ggplot object representing the custom color palette plot.
-#' @details
-#' The function creates a data frame containing the colors and their order, then uses ggplot2 to generate a plot
-#' displaying the custom color palette as colored tiles. The plot title is set to "Display of `palette_name`".
-#'
+#' @param palette_colors Character vector of colours: names (`"red"`) or hex
+#'   codes (`"#1B9E77"`), such as the output of [get_palette()].
+#' @param palette_name String shown in the title, "Display of `palette_name`".
+#'   Defaults to `"Custom Palette"`.
+#' @return A ggplot object. Print it to draw the plot.
+#' @family palette functions
 #' @examples
-#' # Create and plot a custom palette
-#' my_palette <- c("red", "green", "blue", "yellow")
-#' plot_palette(my_palette, palette_name = "My Custom Palette")
+#' plot_palette(c("red", "green", "blue", "yellow"), palette_name = "Primary-ish")
+#' plot_palette(get_palette("viridis", "mako", 6), palette_name = "mako")
 #' @importFrom ggplot2 ggplot geom_tile scale_fill_identity labs theme_void theme element_text
 #' @export
 plot_palette <- function(palette_colors, palette_name = "Custom Palette") {

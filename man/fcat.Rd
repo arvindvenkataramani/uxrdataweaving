@@ -2,18 +2,35 @@
 % Please edit documentation in R/r-utils.r
 \name{fcat}
 \alias{fcat}
-\title{Append Data to File}
+\title{Append Output to a Log File}
 \usage{
 fcat(..., separator = "")
 }
 \arguments{
-\item{...}{Objects to be written to the file.}
+\item{...}{Objects to write, as for \code{\link[=cat]{cat()}}.}
 
-\item{separator}{Character string to separate objects in the file; defaults to "" (no separator).}
+\item{separator}{String placed between the objects. Defaults to \code{""}, so
+objects are written with nothing between them.}
+}
+\value{
+\code{NULL}, invisibly. Called for its side effect of writing to the file.
 }
 \description{
-Appends the specified objects to a file with a custom separator between them. By default, this function appends to the file named 'console.txt'.
+Writes its arguments to \code{console.txt} in the working directory, adding to
+the end of the file. Use it to keep a running log of results or debugging
+output that would otherwise scroll off the console.
+}
+\examples{
+\dontrun{
+fcat("Participants analysed: ", 12)
+fcatln("Done.")
+}
 }
 \seealso{
-\code{\link{cat}} for the underlying implementation.
+\code{\link[=cat]{cat()}}, which does the writing.
+
+Other console helpers:
+\code{\link[=fcatln]{fcatln()}},
+\code{\link[=userwait]{userwait()}}
 }
+\concept{console helpers}

@@ -2,23 +2,27 @@
 % Please edit documentation in R/summarizer.r
 \name{countvalues.vector}
 \alias{countvalues.vector}
-\title{Count Instances of a Specified Value in a Vector}
+\title{Count a Value in a Vector}
 \usage{
 countvalues.vector(dt, value, checkfunc = NULL)
 }
 \arguments{
-\item{dt}{Input data which will be treated as a vector. It can be of any class that is coercible to a vector.}
+\item{dt}{A vector (including factors and Dates), or a data frame to count
+across all of its cells.}
 
-\item{value}{The value to count in \code{dt}. Can be "blanks", "nonblanks", or any other value.}
+\item{value}{What to count: \code{"blanks"}, \code{"nonblanks"}, or any other value.}
 
-\item{checkfunc}{An optional vectorised function that returns 1 for each element to count and 0 otherwise.
-If not provided, one is built from \code{value}.}
+\item{checkfunc}{Optional. A vectorised function returning 1 for each
+element to count and 0 otherwise; built from \code{value} when \code{NULL}. Mainly
+for internal use.}
 }
 \value{
 A single number: the count of \code{value} within \code{dt}.
 }
 \description{
-This function counts the number of times a specified value occurs in a vector.
+The one-dimensional case of \code{\link[=countvalues]{countvalues()}}: counts how often a value, a
+blank or a non-blank occurs in a vector. A data frame is treated as one long
+vector of all its cells.
 }
 \examples{
 vec <- c(1, NA, 3, 4, NA, 6)
@@ -26,3 +30,11 @@ countvalues.vector(vec, "nonblanks")  # 4
 countvalues.vector(vec, "blanks")     # 2
 countvalues.vector(vec, 3)            # 1
 }
+\seealso{
+Other survey data functions:
+\code{\link[=countvalues]{countvalues()}},
+\code{\link[=countvalues.matrix]{countvalues.matrix()}},
+\code{\link[=map_colrange]{map_colrange()}},
+\code{\link[=map_delim]{map_delim()}}
+}
+\concept{survey data functions}

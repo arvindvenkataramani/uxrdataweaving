@@ -2,7 +2,7 @@
 % Please edit documentation in R/r-utils.r
 \name{replace.values}
 \alias{replace.values}
-\title{Replace Values in Data Table}
+\title{Recode Values in a Table or Vector}
 \usage{
 replace.values(dt, orig, new)
 }
@@ -20,9 +20,18 @@ requires a broader one (for example a character \code{new} in a numeric column).
 For factors, matching levels are renamed to \code{new}.
 }
 \description{
-Replaces occurrences of \code{orig} with \code{new} in a vector, matrix or data frame.
+Replaces every occurrence of one or more values with a new value, across a
+whole data frame, matrix or vector. Useful for recoding survey answers, such
+as turning \code{"N/A"} and \code{"-"} into \code{NA}, or \code{99} ("prefer not to say") into
+\code{NA} before averaging.
 }
 \examples{
 replace.values(c(1, 21, NA), c(21, NA), 0)
 head(replace.values(mtcars, 21, 100))
 }
+\seealso{
+Other data cleaning functions:
+\code{\link[=replace.blanks]{replace.blanks()}},
+\code{\link[=reverse.rows]{reverse.rows()}}
+}
+\concept{data cleaning functions}
